@@ -1,0 +1,191 @@
+import { useId } from 'react';
+import { STANDARD_OPEN_PC, STRING_LABELS, pitchClassAt, type BoardScope, type FretPosition } from '../model/fretboard';
+import { spell } from '../model/notes';
+import type { AccidentalStyle } from '../model/types';
+import { cx } from '../lib/cx';
+import { layoutFretboard, type BoardOrientation } from './fretboardLayout';
+
+export type MarkRole = 'ask' | 'correct' | 'wrong' | 'root' | 'tone' | 'bass' | 'asked' | 'known' | 'learning' | 'found';
+
+export interface FretMark {
+  stringIndex: number;
+  fret: number;
+  role: MarkRole;
+  label?: string;
+}
+
+export function Fretboard({
+  scope,
+  leftHanded,
+  orientation,
+  marks,
+  onTap,
+  showOpenNames,
+  accidental,
+  gap,
+  announceNotes = false,
+}: {
+  scope: BoardScope;
+  leftHanded: boolean;
+  orientation: BoardOrientation;
+  marks: readonly FretMark[];
+  onTap?: (position: FretPosition) => void;
+  showOpenNames?: boolean;
+  accidental: AccidentalStyle;
+  gap?: number;
+  announceNotes?: boolean;
+}) {
+  const rawId = useId().replace(/:/g, '');
+  const nutLabels = Array.from({ length: 6 }, (_, stringIndex) =>
+    showOpenNames ? spell(STANDARD_OPEN_PC[stringIndex] ?? 0, accidental) : String(6 - stringIndex),
+  );
+  const geometry = layoutFretboard({
+    minFret: scope.minFret,
+    maxFret: scope.maxFret,
+    enabledStrings: scope.enabledStrings,
+    orientation,
+    leftHanded,
+    nutLabels,
+    gap,
+  });
+  const markAt = new Map(marks.map((mark) => [`${mark.stringIndex}:${mark.fret}`, mark]));
+
+  return (
+    <svg
+      className="fret-svg"
+      data-orientation={orientation}
+      width={geometry.viewW}
+      height={geometry.viewH}
+      viewBox={`0 0 ${geometry.viewW} ${geometry.viewH}`}
+      role="img"
+      aria-label="吉他指板"
+    >
+      <defs>
+        <linearGradient id={`${rawId}-wood`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#F4D7AE" />
+          <stop offset="42%" stopColor="#E4B57C" />
+          <stop offset="100%" stopColor="#C8884C" />
+        </linearGradient>
+        <pattern id={`${rawId}-grain`} width="18" height="90" patternUnits="userSpaceOnUse">
+          <path d="M2 0 C6 20 1 40 4 90" stroke="#8d5a32" strokeOpacity="0.18" fill="none" />
+          <path d="M12 0 C9 24 14 48 11 90" stroke="#f3ddb8" strokeOpacity="0.2" fill="none" />
+        </pattern>
+        <filter id={`${rawId}-glow`} x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="3.2" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <rect
+        x={geometry.board.x}
+        y={geometry.board.y}
+        width={geometry.board.width}
+        height={geometry.board.height}
+        rx={geometry.board.radius}
+        fill={`url(#${rawId}-wood)`}
+      />
+      <rect
+        x={geometry.board.x}
+        y={geometry.board.y}
+        width={geometry.board.width}
+        height={geometry.board.height}
+        rx={geometry.board.radius}
+        fill={`url(#${rawId}-grain)`}
+      />
+      {geometry.inlays.map((inlay, index) => (
+        <circle key={`inlay-${index}`} cx={inlay.x} cy={inlay.y} r={7} className="inlay" />
+      ))}
+      {geometry.lines
+        .filter((line) => line.kind !== 'string')
+        .map((line, index) => (
+          <line
+            key={`wire-${index}`}
+            x1={line.x1}
+            y1={line.y1}
+            x2={line.x2}
+            y2={line.y2}
+            className={line.kind === 'nut' ? 'nut' : line.kind === 'partial' ? 'partial' : 'fretwire'}
+          />
+        ))}
+      {geometry.lines
+        .filter((line) => line.kind === 'string')
+        .map((line) => (
+          <line
+            key={`string-${line.stringIndex}`}
+            x1={line.x1}
+            y1={line.y1}
+            x2={line.x2}
+            y2={line.y2}
+            className={cx('string', !scope.enabledStrings.includes(line.stringIndex ?? -1) && 'is-off')}
+            strokeWidth={line.gauge}
+          />
+        ))}
+      {geometry.labels.map((label, index) => (
+        <text
+          key={`label-${index}`}
+          x={label.x}
+          y={label.y}
+          textAnchor={label.anchor}
+          dominantBaseline="central"
+          className={cx('board-label', label.emphasis && 'is-strong')}
+        >
+          {label.text}
+        </text>
+      ))}
+      {geometry.points.map((point) => {
+        const id = `${point.stringIndex}:${point.fret}`;
+        const note = spell(pitchClassAt(point), accidental);
+        const place = point.fret === 0 ? '空弦' : `${point.fret}品`;
+        const label = announceNotes
+          ? `${STRING_LABELS[point.stringIndex]} ${place} ${note}`
+          : `${STRING_LABELS[point.stringIndex]} ${place}`;
+        return (
+          <rect
+            key={id}
+            data-testid={`fret-${id}`}
+            x={point.x - point.width / 2}
+            y={point.y - point.height / 2}
+            width={point.width}
+            height={point.height}
+            rx={10}
+            className={cx('fret-hit', point.disabled && 'is-disabled')}
+            role={onTap && !point.disabled ? 'button' : undefined}
+            tabIndex={onTap && !point.disabled ? 0 : undefined}
+            aria-label={label}
+            aria-disabled={point.disabled || undefined}
+            onClick={() => {
+              if (!point.disabled) onTap?.({ stringIndex: point.stringIndex, fret: point.fret });
+            }}
+            onKeyDown={(event) => {
+              if (!onTap || point.disabled) return;
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                onTap({ stringIndex: point.stringIndex, fret: point.fret });
+              }
+            }}
+          />
+        );
+      })}
+      {geometry.points.map((point) => {
+        const mark = markAt.get(`${point.stringIndex}:${point.fret}`);
+        if (!mark) return null;
+        const glow = mark.role === 'known' || mark.role === 'ask';
+        return (
+          <g key={`mark-${point.stringIndex}-${point.fret}`} className="mark-group" data-testid={`mark-${point.stringIndex}-${point.fret}`} data-role={mark.role}>
+            {glow ? (
+              <circle cx={point.x} cy={point.y} r={18} className={cx('mark-glow', `glow-${mark.role}`)} filter={`url(#${rawId}-glow)`} />
+            ) : null}
+            <circle cx={point.x} cy={point.y} r={15} className={cx('mark', `mark-${mark.role}`)} />
+            {mark.label ? (
+              <text x={point.x} y={point.y} textAnchor="middle" dominantBaseline="central" className={cx('mark-label', `label-${mark.role}`)}>
+                {mark.label}
+              </text>
+            ) : null}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}

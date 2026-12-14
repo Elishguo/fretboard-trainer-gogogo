@@ -49,12 +49,13 @@ export function ProgressPage() {
       </div>
       <p className="muted count-line">{copy.progress.counts(stats.learning, stats.unknown)}</p>
 
-      <div className="fret-scroll heat">
+      <div className="fret-scroll heat" data-theme={data.settings.fretboardTheme}>
         <Fretboard
           scope={scope}
           leftHanded={data.settings.leftHanded}
           orientation={orientation}
           accidental={data.settings.accidental}
+          theme={data.settings.fretboardTheme}
           marks={marks}
           showOpenNames
           announceNotes

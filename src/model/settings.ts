@@ -1,4 +1,5 @@
 import { ABSOLUTE_MAX_FRET, STRING_COUNT } from './fretboard';
+import { DEFAULT_FRETBOARD_THEME, sanitizeFretboardTheme, type FretboardTheme } from './fretboardTheme';
 import type { AccidentalStyle, NoteFilter } from './types';
 
 export interface Settings {
@@ -12,6 +13,8 @@ export interface Settings {
   /** Local 24-hour "HH:MM", or null when the reminder is off. */
   reminderTime: string | null;
   tuningId: 'standard';
+  /** Fingerboard drawing. Page chrome stays the same. */
+  fretboardTheme: FretboardTheme;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -24,6 +27,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   reminderTime: null,
   tuningId: 'standard',
+  fretboardTheme: DEFAULT_FRETBOARD_THEME,
 };
 
 function clampFret(value: unknown, fallback: number): number {
@@ -67,6 +71,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     sound: source.sound !== false,
     reminderTime: sanitizeReminder(source.reminderTime),
     tuningId: 'standard',
+    fretboardTheme: sanitizeFretboardTheme(source.fretboardTheme),
   };
 }
 

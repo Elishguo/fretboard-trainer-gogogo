@@ -37,4 +37,12 @@ Skill marks use peach, mint, butter, lavender, and powder blue in that order: No
 
 Corners are `--radius` (22px) on cards and `--radius-sm` (14px) on buttons. Shadows are `--shadow`, a soft warm gray.
 
-The fretboard stays SVG: one wood gradient, one grain pattern, metal-colored fret lines, ivory nut, pearl inlays with a small shine. Highlight dots are the pastel tokens above so they stay visible on the dark wood. Do not switch the board back to a light maple fill; the page around it is already light.
+The page chrome stays this palette. The fingerboard has its own theme, chosen in Settings and saved as `settings.fretboardTheme` (`dark` by default). Tokens are set on `.fret-svg[data-theme]` and `.fret-scroll[data-theme]` in `src/styles/global.css`. Marker fills (`--fb-known`, `--fb-learn`, `--fb-wrong`, and the root / chord-tone dots) are part of the theme so they stay readable on each board.
+
+| Theme | Board | Markers |
+| --- | --- | --- |
+| `dark` | Current rosewood, pale frets, pearl dots | Light mint, butter, and rose; dark lettering |
+| `light` | Honey maple, darker frets, strings, and dots | Deeper green, amber, and red; white lettering on those fills |
+| `minimal` | Flat cream, thin lines, no grain or shine | Slightly deeper pastels than the page fill; dark lettering |
+
+To add a theme: add its id to `FRETBOARD_THEMES` in `src/model/fretboardTheme.ts`, a `copy.settings.themes` entry, and a `[data-theme="…"]` variable block. The SVG does not need a new drawing path.

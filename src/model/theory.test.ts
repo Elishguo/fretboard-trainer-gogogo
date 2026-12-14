@@ -263,7 +263,9 @@ describe('settings and storage', () => {
     expect(settings.minFret).toBe(2);
     expect(settings.maxFret).toBe(9);
     expect(settings.reminderTime).toBeNull();
-    expect(sanitizeSettings({ reminderTime: '20:00' }).reminderTime).toBe('20:00');
+    expect(settings.fretboardTheme).toBe('dark');
+    expect(sanitizeSettings({ reminderTime: '20:00', fretboardTheme: 'minimal' }).fretboardTheme).toBe('minimal');
+    expect(sanitizeSettings({ fretboardTheme: 'nope' }).fretboardTheme).toBe('dark');
   });
 
   it('drops corrupt progress instead of crashing', () => {

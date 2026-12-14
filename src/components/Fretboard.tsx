@@ -5,6 +5,7 @@ import { spell } from '../model/notes';
 import type { AccidentalStyle } from '../model/types';
 import { cx } from '../lib/cx';
 import { layoutFretboard, type BoardOrientation } from './fretboardLayout';
+import type { FretboardTheme } from '../model/fretboardTheme';
 
 export type MarkRole = 'ask' | 'correct' | 'wrong' | 'root' | 'tone' | 'bass' | 'asked' | 'known' | 'learning' | 'found';
 
@@ -25,6 +26,7 @@ export function Fretboard({
   accidental,
   gap,
   announceNotes = false,
+  theme = 'dark',
 }: {
   scope: BoardScope;
   leftHanded: boolean;
@@ -35,6 +37,7 @@ export function Fretboard({
   accidental: AccidentalStyle;
   gap?: number;
   announceNotes?: boolean;
+  theme?: FretboardTheme;
 }) {
   const rawId = useId().replace(/:/g, '');
   const nutLabels = Array.from({ length: 6 }, (_, stringIndex) =>
@@ -54,6 +57,7 @@ export function Fretboard({
   return (
     <svg
       className="fret-svg"
+      data-theme={theme}
       data-orientation={orientation}
       width={geometry.viewW}
       height={geometry.viewH}
@@ -63,14 +67,14 @@ export function Fretboard({
     >
       <defs>
         <linearGradient id={`${rawId}-wood`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="var(--wood-light)" />
-          <stop offset="38%" stopColor="var(--wood-mid)" />
-          <stop offset="72%" stopColor="var(--wood-light)" />
-          <stop offset="100%" stopColor="var(--wood-deep)" />
+          <stop offset="0%" stopColor="var(--fb-wood-light, var(--wood-light))" />
+          <stop offset="38%" stopColor="var(--fb-wood-mid, var(--wood-mid))" />
+          <stop offset="72%" stopColor="var(--fb-wood-light, var(--wood-light))" />
+          <stop offset="100%" stopColor="var(--fb-wood-deep, var(--wood-deep))" />
         </linearGradient>
         <pattern id={`${rawId}-grain`} width="22" height="140" patternUnits="userSpaceOnUse">
-          <path d="M3 0 C8 30 1 70 6 140" stroke="var(--wood-grain)" strokeOpacity="0.45" fill="none" />
-          <path d="M14 0 C11 40 18 80 12 140" stroke="var(--wood-sheen)" strokeOpacity="0.28" fill="none" />
+          <path className="grain-line" d="M3 0 C8 30 1 70 6 140" fill="none" />
+          <path className="grain-sheen" d="M14 0 C11 40 18 80 12 140" fill="none" />
         </pattern>
         <filter id={`${rawId}-glow`} x="-60%" y="-60%" width="220%" height="220%">
           <feGaussianBlur stdDeviation="3.2" result="blur" />
@@ -94,6 +98,7 @@ export function Fretboard({
         width={geometry.board.width}
         height={geometry.board.height}
         rx={geometry.board.radius}
+        className="grain-layer"
         fill={`url(#${rawId}-grain)`}
       />
       {geometry.inlays.map((inlay, index) => (

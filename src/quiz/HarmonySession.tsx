@@ -125,12 +125,13 @@ export function HarmonySession({
         </div>
       ) : (
         <>
-          <div className="fret-scroll">
+          <div className="fret-scroll" data-theme={data.settings.fretboardTheme}>
             <Fretboard
               scope={scopeForLesson(data.settings, lesson)}
               leftHanded={data.settings.leftHanded}
               orientation={orientation}
               accidental={data.settings.accidental}
+              theme={data.settings.fretboardTheme}
               marks={question.marks.map((mark) => ({ ...mark.position, role: mark.role }))}
             />
           </div>

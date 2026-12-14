@@ -47,12 +47,13 @@ export function NoteRound({
 
   return (
     <>
-      <div className="fret-scroll">
+      <div className="fret-scroll" data-theme={settings.fretboardTheme}>
         <Fretboard
           scope={question.scope}
           leftHanded={settings.leftHanded}
           orientation={orientation}
           accidental={settings.accidental}
+          theme={settings.fretboardTheme}
           marks={marks}
           onTap={feedback || question.mode === 'name' ? undefined : onTap}
         />

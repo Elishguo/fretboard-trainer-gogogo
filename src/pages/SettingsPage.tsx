@@ -5,6 +5,7 @@ import { copy } from '../copy';
 import { STANDARD_OPEN_PC } from '../model/fretboard';
 import { spell } from '../model/notes';
 import { ABSOLUTE_MAX_FRET } from '../model/fretboard';
+import { FRETBOARD_THEMES } from '../model/fretboardTheme';
 import type { AccidentalStyle, NoteFilter } from '../model/types';
 import { useOrientation } from '../hooks/useOrientation';
 import { cx } from '../lib/cx';
@@ -53,6 +54,24 @@ export function SettingsPage() {
             );
           })}
         </div>
+        <p className="field-label">{copy.settings.theme}</p>
+        <p className="muted">{copy.settings.themeHelp}</p>
+        <div className="theme-picker" role="radiogroup" aria-label={copy.settings.themeLabel}>
+          {FRETBOARD_THEMES.map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={settings.fretboardTheme === id}
+              className={cx('theme-option', settings.fretboardTheme === id && 'is-on')}
+              onClick={() => patchSettings({ fretboardTheme: id })}
+            >
+              <span className={`theme-swatch theme-swatch-${id}`} aria-hidden="true"><i /></span>
+              <strong>{copy.settings.themes[id].title}</strong>
+              <span>{copy.settings.themes[id].detail}</span>
+            </button>
+          ))}
+        </div>
         <div className="fret-bounds">
           <Stepper label={copy.settings.minFret} value={settings.minFret} min={0} max={ABSOLUTE_MAX_FRET} onChange={(value) => setFret('min', value)} />
           <Stepper label={copy.settings.maxFret} value={settings.maxFret} min={0} max={ABSOLUTE_MAX_FRET} onChange={(value) => setFret('max', value)} />
@@ -89,13 +108,14 @@ export function SettingsPage() {
           checked={settings.leftHanded}
           onChange={(checked) => patchSettings({ leftHanded: checked })}
         />
-        <div className="fret-scroll preview">
+        <div className="fret-scroll preview" data-theme={settings.fretboardTheme}>
           <Fretboard
             scope={PREVIEW}
             leftHanded={settings.leftHanded}
             orientation={orientation === 'landscape' ? 'landscape' : 'portrait'}
             accidental={settings.accidental}
-            marks={[]}
+            marks={[{ stringIndex: 0, fret: 1, role: 'ask' }, { stringIndex: 2, fret: 2, role: 'known' }, { stringIndex: 4, fret: 3, role: 'learning' }]}
+            theme={settings.fretboardTheme}
             showOpenNames
             gap={30}
           />

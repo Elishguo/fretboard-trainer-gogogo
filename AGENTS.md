@@ -2,7 +2,7 @@
 
 Read `docs/PRODUCT.md` before changing behavior. It is the product spec. This file is how to work in the repo.
 
-The UI copy is English. All of it lives in `src/copy.ts`. Note names stay Latin letters (`C`, `F#`, `Bb`). Colors are CSS variables in `src/styles/global.css`; the palette is written down in `docs/DESIGN.md`. Do not add a backend, accounts, or a new state library.
+The UI copy is English. All of it lives in `src/copy.ts`. Note names stay Latin letters (`C`, `F#`, `Bb`). Colors are CSS variables in `src/styles/global.css`; the palette and fretboard themes are written down in `docs/DESIGN.md`. Do not add a backend, accounts, or a new state library.
 
 ## Commands
 

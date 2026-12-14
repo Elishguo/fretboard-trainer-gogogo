@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { unlockAudio } from '../audio/synth';
+import { useRef, useContext, useEffect, useMemo, useState, type ReactNode, createContext } from 'react';
+import { preloadMidis } from '../audio/samples';
+import { isAudioRunning, unlockAudio } from '../audio/synth';
 import type { BeginnerProgress } from '../model/learn';
 import {
   applyHarmonyReview,
@@ -12,6 +13,8 @@ import {
 } from '../model/progress';
 import { sanitizeSettings, setFretBound, toggleString, type Settings } from '../model/settings';
 import type { SkillId } from '../model/types';
+import { midiAt, positionsInScope } from '../model/fretboard';
+import { copy } from '../copy';
 import { loadAppData, saveAppData } from '../storage/persist';
 
 interface AppStateValue {
@@ -33,6 +36,35 @@ const AppStateContext = createContext<AppStateValue | null>(null);
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<AppData>(() => loadAppData());
   const [now, setNow] = useState(() => new Date());
+  const [audioHint, setAudioHint] = useState(false);
+  const hinted = useRef(false);
+  const dataRef = useRef(data);
+  dataRef.current = data;
+
+  const armAudio = () => {
+    unlockAudio();
+    const settings = dataRef.current.settings;
+    const midis = positionsInScope({
+      enabledStrings: settings.enabledStrings,
+      minFret: settings.minFret,
+      maxFret: settings.maxFret,
+      noteFilter: 'chromatic',
+    }).map((position) => midiAt(position));
+    preloadMidis(midis);
+    if (isAudioRunning()) {
+      setAudioHint(false);
+      return;
+    }
+    window.setTimeout(() => {
+      if (isAudioRunning()) {
+        setAudioHint(false);
+        return;
+      }
+      if (hinted.current) return;
+      hinted.current = true;
+      setAudioHint(true);
+    }, 400);
+  };
 
   useEffect(() => {
     saveAppData(data);
@@ -80,8 +112,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   return (
     <AppStateContext.Provider value={value}>
-      <div className="app-root" onPointerDown={() => unlockAudio()}>
+      <div className="app-root" onPointerDown={armAudio} onTouchStart={armAudio}>
         {children}
+        {audioHint ? (
+          <button type="button" className="audio-hint" onClick={() => setAudioHint(false)}>
+            {copy.audio.locked}
+          </button>
+        ) : null}
       </div>
     </AppStateContext.Provider>
   );

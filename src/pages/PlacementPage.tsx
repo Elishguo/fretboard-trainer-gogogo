@@ -77,7 +77,7 @@ export function PlacementPage() {
     if (!question || feedback || question.mode !== 'find') return;
     const correct = gradeFretTap(question, position);
     reviewPositions([{ position, correct, elapsedMs: Date.now() - askedAt.current }]);
-    if (data.settings.sound) playMidi(midiAt(correct ? position : (question.targets[0] ?? position)));
+    if (data.settings.sound) playMidi(midiAt(position));
     const name = spell(question.pitchClass, data.settings.accidental);
     const nextCorrect = correctCount + (correct ? 1 : 0);
     const nextTotal = total + 1;

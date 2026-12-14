@@ -4,6 +4,10 @@
  */
 
 export const copy = {
+  audio: {
+    locked: 'No sound yet. Tap once more, or turn off silent mode.',
+  },
+
   appName: 'Fretboard',
   appShort: 'Fretboard',
   appDescription: 'A personal guitar fretboard trainer. Notes, intervals, triads, scales, and arpeggios — saved on this device.',
@@ -95,9 +99,9 @@ export const copy = {
     frets: (min: number, max: number) => `Frets ${min}–${max}`,
     demoTitle: (name: string) => `This is ${name}`,
     demoCount: (index: number, total: number) => `Spot ${index} of ${total}`,
-    replay: 'Replay',
+    replay: 'Replay demo',
     next: 'Next',
-    skipDemo: 'Skip to finding',
+    skipDemo: 'Skip',
     tryTitle: (name: string) => `Find every ${name}`,
     tryHint: 'Tap each spot you just saw.',
     check: 'Check',

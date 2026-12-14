@@ -25,7 +25,8 @@ import type { PositionReview } from '../model/progress';
 import { scopeForLesson } from '../model/catalog';
 import { useApp } from '../state/AppState';
 
-let lastOpeningSound = 0;
+const DEMO_STEP_MS = 900;
+const CELEBRATE_MS = 1100;
 
 function openLearn(beginner: BeginnerProgress, scope: ReturnType<typeof scopeForLesson>): Phase {
   const order = lettersInRange(letterOrder(beginner.accidentals), scope);
@@ -46,12 +47,12 @@ function openLearn(beginner: BeginnerProgress, scope: ReturnType<typeof scopeFor
       total: 0,
     };
   }
-  return { kind: 'demo', pc, index: 0 };
+  return { kind: 'demo', pc, index: 0, run: 0 };
 }
 
 type Phase =
   | { kind: 'empty' }
-  | { kind: 'demo'; pc: number; index: number }
+  | { kind: 'demo'; pc: number; index: number; run: number }
   | { kind: 'try'; pc: number; found: FretPosition[]; wrong: FretPosition | null; feedback: RoundFeedback | null }
   | { kind: 'offer' }
   | { kind: 'shuffle'; questions: NoteQuestion[]; index: number; feedback: RoundFeedback | null; correct: number; total: number }
@@ -74,24 +75,43 @@ export function LearnSession() {
   }, [phase, data.beginner, saveBeginner]);
 
   useEffect(() => {
-    if (phase.kind !== 'demo' || phase.index !== 0) return;
+    if (phase.kind !== 'demo') return;
     const spots = positionsForPitchClass(phase.pc, scope);
     preloadMidis(spots.map((spot) => midiAt(spot)));
-    const spot = spots[0];
-    if (!data.settings.sound || !spot) return;
-    const now = performance.now();
-    if (now - lastOpeningSound < 800) return;
-    lastOpeningSound = now;
-    playMidi(midiAt(spot));
-  }, []);
+    const spot = spots[phase.index];
+    if (data.settings.sound && spot) playMidi(midiAt(spot));
+    const timer = window.setTimeout(() => {
+      setPhase((current) => {
+        if (current.kind !== 'demo' || current.pc !== phase.pc || current.index !== phase.index || current.run !== phase.run) return current;
+        if (current.index + 1 >= spots.length) {
+          return { kind: 'try', pc: current.pc, found: [], wrong: null, feedback: null };
+        }
+        return { ...current, index: current.index + 1 };
+      });
+    }, DEMO_STEP_MS);
+    return () => window.clearTimeout(timer);
+  }, [phase, data.settings.sound, scope]);
+
+  useEffect(() => {
+    if (phase.kind !== 'try' || !phase.feedback?.correct) return;
+    const timer = window.setTimeout(() => {
+      const upcoming = nextLetter(data.beginner, order);
+      if (upcoming === null) {
+        if (!data.beginner.accidentals) setPhase({ kind: 'offer' });
+        else startShuffle();
+        return;
+      }
+      beginLetter(upcoming);
+    }, CELEBRATE_MS);
+    return () => window.clearTimeout(timer);
+  }, [phase, data.beginner, order]);
 
   const close = () => navigate('/skills/notes');
 
   const beginLetter = (pc: number) => {
     const spots = positionsForPitchClass(pc, scope);
     preloadMidis(spots.map((spot) => midiAt(spot)));
-    setPhase({ kind: 'demo', pc, index: 0 });
-    if (data.settings.sound && spots[0]) playMidi(midiAt(spots[0]));
+    setPhase({ kind: 'demo', pc, index: 0, run: Date.now() });
   };
 
   const startShuffle = () => {
@@ -134,22 +154,7 @@ export function LearnSession() {
           orientation={orientation}
           accidentals={data.beginner.accidentals}
           onAccidentals={(on) => saveBeginner(setAccidentals(data.beginner, on))}
-          onReplay={() => {
-            const spots = positionsForPitchClass(phase.pc, scope);
-            const spot = spots[phase.index];
-            if (data.settings.sound && spot) playMidi(midiAt(spot));
-          }}
-          onNext={() => {
-            const spots = positionsForPitchClass(phase.pc, scope);
-            if (phase.index + 1 >= spots.length) {
-              setPhase({ kind: 'try', pc: phase.pc, found: [], wrong: null, feedback: null });
-              return;
-            }
-            const next = phase.index + 1;
-            setPhase({ kind: 'demo', pc: phase.pc, index: next });
-            const spot = spots[next];
-            if (data.settings.sound && spot) playMidi(midiAt(spot));
-          }}
+          onReplay={() => setPhase({ kind: 'demo', pc: phase.pc, index: 0, run: phase.run + 1 })}
           onSkip={() => setPhase({ kind: 'try', pc: phase.pc, found: [], wrong: null, feedback: null })}
         />
       ) : null}
@@ -208,15 +213,6 @@ export function LearnSession() {
             });
           }}
           onRetry={() => setPhase({ kind: 'try', pc: phase.pc, found: [], wrong: null, feedback: null })}
-          onNext={() => {
-            const upcoming = nextLetter(completeLetter(data.beginner, phase.pc), order);
-            if (upcoming === null) {
-              if (!data.beginner.accidentals) setPhase({ kind: 'offer' });
-              else startShuffle();
-              return;
-            }
-            beginLetter(upcoming);
-          }}
         />
       ) : null}
       {phase.kind === 'offer' ? (
@@ -295,7 +291,6 @@ function DemoStep({
   accidentals,
   onAccidentals,
   onReplay,
-  onNext,
   onSkip,
 }: {
   pc: number;
@@ -306,7 +301,6 @@ function DemoStep({
   accidentals: boolean;
   onAccidentals: (on: boolean) => void;
   onReplay: () => void;
-  onNext: () => void;
   onSkip: () => void;
 }) {
   const spots = positionsForPitchClass(pc, scope);
@@ -348,9 +342,6 @@ function DemoStep({
         <button type="button" className="btn btn-secondary" onClick={onReplay}>
           {copy.learn.replay}
         </button>
-        <button type="button" className="btn btn-primary" onClick={onNext}>
-          {copy.learn.next}
-        </button>
         <button type="button" className="btn btn-text" onClick={onSkip}>
           {copy.learn.skipDemo}
         </button>
@@ -369,7 +360,6 @@ function TryStep({
   onTap,
   onCheck,
   onRetry,
-  onNext,
 }: {
   pc: number;
   found: FretPosition[];
@@ -380,7 +370,6 @@ function TryStep({
   onTap: (position: FretPosition) => void;
   onCheck: () => void;
   onRetry: () => void;
-  onNext: () => void;
 }) {
   const spots = positionsForPitchClass(pc, scope);
   const question: NoteQuestion = { mode: 'every', pitchClass: pc, targets: spots, scope };
@@ -400,11 +389,7 @@ function TryStep({
             {copy.learn.notThat(spell(pc, settings.accidental))}
           </p>
         ) : null}
-        {feedback?.correct ? (
-          <button type="button" className="btn btn-primary" onClick={onNext}>
-            {copy.learn.nextLetter}
-          </button>
-        ) : feedback?.revealAll ? (
+        {feedback?.correct ? null : feedback?.revealAll ? (
           <button type="button" className="btn btn-primary" onClick={onRetry}>
             {copy.learn.tryAgain}
           </button>
@@ -462,17 +447,16 @@ function ShuffleStep({
         onTap={(position) => {
           if (phase.feedback || question.mode !== 'find') return;
           const correct = gradeFretTap(question, position);
-          const heard = correct ? position : (question.targets[0] ?? position);
-          if (sound) playMidi(midiAt(heard));
+          if (sound) playMidi(midiAt(position));
           onAnswer(
             correct,
             {
               correct,
               banner: correct ? copy.quiz.found(name) : copy.quiz.notThat(name),
-              detail: describePosition(heard, name),
+              detail: describePosition(position, name),
               tapped: position,
             },
-            heard,
+            position,
           );
         }}
       />

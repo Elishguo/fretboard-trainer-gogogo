@@ -11,6 +11,7 @@ import {
   type ReviewCard,
   type StreakState,
 } from './review';
+import { emptyBeginner, type BeginnerProgress } from './learn';
 import { DEFAULT_SETTINGS, sanitizeSettings, type Settings } from './settings';
 import type { Mastery, SkillId } from './types';
 
@@ -28,6 +29,7 @@ export interface AppData {
   streak: StreakState;
   placement: PlacementResult | null;
   lessons: Record<string, LessonStat>;
+  beginner: BeginnerProgress;
 }
 
 export function defaultAppData(): AppData {
@@ -38,6 +40,7 @@ export function defaultAppData(): AppData {
     streak: emptyStreak(),
     placement: null,
     lessons: {},
+    beginner: emptyBeginner(),
   };
 }
 
@@ -202,6 +205,7 @@ export function sanitizeAppData(raw: unknown): AppData {
     streak: sanitizeStreak(source.streak),
     placement: sanitizePlacement(source.placement),
     lessons: sanitizeLessons(source.lessons),
+    beginner: sanitizeBeginner(source.beginner),
   };
 }
 
@@ -315,6 +319,20 @@ function scheduleCard(
     return existing;
   }
   return nextReviewCard(existing, correct, now.getTime(), id, skill);
+}
+
+function sanitizeBeginner(raw: unknown): BeginnerProgress {
+  const fallback = emptyBeginner();
+  if (!raw || typeof raw !== 'object') return fallback;
+  const source = raw as Partial<BeginnerProgress>;
+  const completed = Array.isArray(source.completed)
+    ? [...new Set(source.completed.filter((pc): pc is number => Number.isInteger(pc) && pc >= 0 && pc <= 11))]
+    : [];
+  return {
+    completed,
+    accidentals: Boolean(source.accidentals),
+    shuffleDone: Boolean(source.shuffleDone),
+  };
 }
 
 function nonNegative(value: unknown): number {

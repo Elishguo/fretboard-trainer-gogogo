@@ -30,6 +30,15 @@ export function HomePage() {
         </div>
       ) : null}
 
+      <section className="card hero-card">
+        <p className="eyebrow">{copy.learn.kicker}</p>
+        <h2>{copy.learn.title}</h2>
+        <p>{copy.learn.homeBlurb}</p>
+        <Link className="btn btn-primary" to="/quiz/notes/learn">
+          {copy.learn.start}
+        </Link>
+      </section>
+
       {!data.placement ? (
         <section className="card hero-card">
           <p className="eyebrow">{copy.home.placementEyebrow}</p>

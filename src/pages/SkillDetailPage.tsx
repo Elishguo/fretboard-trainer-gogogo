@@ -2,6 +2,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { Shell } from '../components/Shell';
 import { copy } from '../copy';
 import { defaultMode, getSkill, lessonsFor } from '../model/catalog';
+import { letterOrder } from '../model/learn';
 import { dueHarmonyCards } from '../model/quiz';
 import { useApp } from '../state/AppState';
 
@@ -27,13 +28,26 @@ export function SkillDetailPage() {
       {skill.limitNote ? <p className="note-limit">{skill.limitNote}</p> : null}
 
       {skill.id === 'notes' ? (
-        <div className="mode-grid">
+        <div className="stack">
+          <Link className="card hero-card" to="/quiz/notes/learn">
+            <p className="eyebrow">{copy.learn.kicker}</p>
+            <h2>{copy.learn.title}</h2>
+            <p>{copy.learn.blurb}</p>
+            <p>
+              {copy.learn.letters(
+                letterOrder(data.beginner.accidentals).filter((pc) => data.beginner.completed.includes(pc)).length,
+                letterOrder(data.beginner.accidentals).length,
+              )}
+            </p>
+          </Link>
+          <div className="mode-grid">
           {copy.noteModes.map((item) => (
             <Link key={item.mode} className="mode-tile" to={`/quiz/notes/${item.mode}`}>
               <strong>{item.title}</strong>
               <span>{item.text}</span>
             </Link>
           ))}
+          </div>
         </div>
       ) : (
         <div className="stack">

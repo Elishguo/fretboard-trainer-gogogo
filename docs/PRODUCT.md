@@ -44,6 +44,7 @@ English, short: a local-only fretboard trainer. Five skills, four note drills, a
 2. **找出音符**。给出音名，在当前范围内点中任意一处都算对。
 3. **全部位置**。把这个音在范围内的每一处都点出来。点错会记一次。全对且没有点错，这题算对。可以提前看剩余位置，这题算错。
 4. **速度挑战**。60 秒，连续说出音名。时间到了进结算。
+5. **Learn the notes（入门）**。新玩家的起点，在音名技能页和首页都标成 Start here。按 C D E F G A B 的固定顺序，一个字母一轮：先在指板上逐个位置演示并播放真实吉他采样（可重听、可跳过），紧接着用「找出全部位置」让学习者自己点。点「Check」后会亮出漏掉的位置，可以重试。自然音走完后可以选择加上升号和降号，也可以直接进入混合轮。混合轮不再演示，随机穿插说出音名和找出音符，结束后给正确率，并建议去常规练习。已完成的字母存在 `beginner.completed`，找出的位置走原来的 Leitner，会进热力图。范围用设置里的品丝（默认 0–12）。
 
 一组普通练习大约 10 题。空弦这种很小的范围会短一些。全部位置最多 4 题。从课程点进去并做完，正确率达到 80% 则这课标成已完成。中途退出但已经答过题，进度会留下，课目标成「练过」，除非以前已经完成。
 
@@ -64,7 +65,7 @@ English, short: a local-only fretboard trainer. Five skills, four note drills, a
 | `/#/progress` | 热力指板、技能条、本周、复习盒 |
 | `/#/settings` | 设置 |
 
-音名的 mode：`name` `find` `every` `speed` `today`。
+音名的 mode：`learn` `name` `find` `every` `speed` `today`。`learn` 是入门的 Learn the notes。
 
 其他：`interval`、`triad`、`inversion`、`scale`、`arpeggio`。
 
@@ -175,7 +176,12 @@ Leitner 五盒。答错立刻回到第 1 盒，马上到期。答对最多每天
       bestAccuracy: number,
       attempts: number,
       skipped?: boolean
-    }>
+    }>,
+    beginner: {
+      completed: number[], // 音级 0–11，试奏成功过的字母
+      accidentals: boolean,
+      shuffleDone: boolean
+    }
   }
 }
 ```
@@ -186,7 +192,7 @@ Leitner 五盒。答错立刻回到第 1 盒，马上到期。答对最多每天
 
 ## 声音
 
-无音频文件。三角波加一个很快衰减的高八度正弦。频率 `440 * 2 ** ((midi - 69) / 12)`。答完播放该音；找错时播放本该听到的那个音，全部位置题播放刚点的那一品。设置里可以关掉。
+每个品位按标准调弦的 MIDI 播放（空弦 MIDI + 品位）。采样是 FluidR3_GM 的钢弦木吉他 `acoustic_guitar_steel`，来自 [gleitz/midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts)，许可是 CC BY 3.0。说明在 `public/samples/CREDITS.md`。文件是 E2（MIDI 40）到 D6（MIDI 86），每音一个 mp3，裁到约 1.35 秒、单声道 96 kbps。按需解码并缓存。新的音会把上一组音短促淡出。和弦可以同时响，音程可以按顺序响。加载失败时退回原来的三角波合成。`npm run build:single` 会把采样内联成 data URI。设置里可以关掉声音。
 
 ## 手机上打开
 

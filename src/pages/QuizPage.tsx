@@ -3,9 +3,10 @@ import { getSkill } from '../model/catalog';
 import { lessonFromQuery } from '../model/quiz';
 import type { SkillId } from '../model/types';
 import { HarmonySession } from '../quiz/HarmonySession';
+import { LearnSession } from '../quiz/LearnSession';
 import { NoteSession } from '../quiz/NoteSession';
 
-const NOTE_MODES = ['name', 'find', 'every', 'speed', 'today'] as const;
+const NOTE_MODES = ['name', 'find', 'every', 'speed', 'today', 'learn'] as const;
 const HARMONY_MODES: Record<Exclude<SkillId, 'notes'>, readonly string[]> = {
   intervals: ['interval'],
   triads: ['triad', 'inversion'],
@@ -22,10 +23,11 @@ export function QuizPage() {
 
   if (skill.id === 'notes') {
     if (!NOTE_MODES.includes(mode as (typeof NOTE_MODES)[number])) return <Navigate to="/skills/notes" replace />;
+    if (mode === 'learn') return <LearnSession key="learn" />;
     return (
       <NoteSession
         key={`${mode}:${lesson?.id ?? 'free'}`}
-        mode={mode as (typeof NOTE_MODES)[number]}
+        mode={mode as Exclude<(typeof NOTE_MODES)[number], 'learn'>}
         lesson={lesson}
       />
     );

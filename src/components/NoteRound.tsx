@@ -14,6 +14,8 @@ export interface RoundFeedback {
   pickedPc?: number;
   tapped?: FretPosition;
   revealAll?: boolean;
+  /** Softer than a miss banner. Used when a beginner round shows the spots they skipped. */
+  tone?: 'warn';
 }
 
 export function NoteRound({
@@ -41,7 +43,7 @@ export function NoteRound({
     document
       .querySelector('.quiz-screen [data-role="ask"]')
       ?.scrollIntoView({ block: 'center', inline: 'nearest' });
-  }, [question]);
+  }, [question, feedback]);
   const marks = marksFor(question, settings, found, wrongTap, feedback);
   const showButtons = question.mode === 'name';
 
@@ -64,7 +66,10 @@ export function NoteRound({
           <p>{prompt.hint}</p>
         </div>
         {feedback ? (
-          <div className={feedback.correct ? 'banner is-good' : 'banner is-bad'} role="status">
+          <div
+            className={feedback.correct ? 'banner is-good' : feedback.tone === 'warn' ? 'banner is-warn' : 'banner is-bad'}
+            role="status"
+          >
             <strong>{feedback.banner}</strong>
             <span>{feedback.detail}</span>
           </div>

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { unlockAudio } from '../audio/synth';
+import type { BeginnerProgress } from '../model/learn';
 import {
   applyHarmonyReview,
   applyLessonResult,
@@ -23,6 +24,7 @@ interface AppStateValue {
   reviewHarmony: (cardId: string, skill: SkillId, correct: boolean) => void;
   finishLesson: (lessonId: string, accuracy: number) => void;
   savePlacement: (accuracy: number) => void;
+  saveBeginner: (beginner: BeginnerProgress) => void;
   clearProgress: () => void;
 }
 
@@ -65,6 +67,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       },
       savePlacement: (accuracy) => {
         setData((prev) => applyPlacement(prev, accuracy, new Date()));
+      },
+      saveBeginner: (beginner) => {
+        setData((prev) => ({ ...prev, beginner }));
       },
       clearProgress: () => {
         setData((prev) => resetProgress(prev));

@@ -29,6 +29,11 @@ export function SkillDetailPage() {
 
       {skill.id === 'notes' ? (
         <div className="stack">
+          <Link className="card basics-entry" to="/basics">
+            <p className="eyebrow">{copy.basics.kicker}</p>
+            <strong>{copy.basics.skill}</strong>
+            <span>{copy.basics.homeBlurb}</span>
+          </Link>
           <Link className="card hero-card" to="/quiz/notes/learn">
             <p className="eyebrow">{copy.learn.kicker}</p>
             <h2>{copy.learn.title}</h2>

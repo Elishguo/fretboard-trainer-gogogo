@@ -1,4 +1,5 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BasicsPage } from './pages/BasicsPage';
 import { HomePage } from './pages/HomePage';
 import { PlacementPage } from './pages/PlacementPage';
 import { ProgressPage } from './pages/ProgressPage';
@@ -15,6 +16,7 @@ export function App() {
       <HashRouter>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/basics" element={<BasicsPage />} />
           <Route path="/placement" element={<PlacementPage />} />
           <Route path="/skills" element={<SkillsPage />} />
           <Route path="/skills/:skillId" element={<SkillDetailPage />} />

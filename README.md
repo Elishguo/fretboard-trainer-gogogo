@@ -46,7 +46,7 @@ https://elishguo.github.io/fretboard-trainer-gogogo/
 4. 打开仓库的 Actions 页，等 “Deploy GitHub Pages” 变成绿色。
 5. 用手机浏览器打开上面的地址。想放到主屏幕时，用 Safari 的「添加到主屏幕」。地址里的 `#` 是正常的，这样刷新子页面也不会 404。
 
-工作流只在推到 `main` 时部署。它会先跑测试，再用子路径 `/fretboard-trainer-gogogo/` 构建。
+推到 `main` 或手动运行 “Deploy GitHub Pages” 时会部署。Pull request 只跑测试和构建，不部署。构建使用子路径 `/fretboard-trainer-gogogo/`，并把吉他采样、PWA 清单、图标和 service worker 放进 `dist/`。
 
 ## 目录
 

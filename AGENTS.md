@@ -73,7 +73,7 @@ Production base path is `/fretboard-trainer-gogogo/`, set with `VITE_BASE` in `.
 
 ## Audio
 
-`playMidi` must resume `AudioContext` inside the user gesture. The app root calls `unlockAudio` on pointer down for iOS Safari. Do not autoplay on load. No audio files; the synth is generated.
+Guitar notes are the mp3s in `public/samples/guitar/` (credit in `public/samples/CREDITS.md`). `npm run build` copies them into `dist/samples/guitar/`, and the service worker precaches every mp3. `playMidi` fetches `${import.meta.env.BASE_URL}samples/guitar/{midi}.mp3` and falls back to the synth if a file fails. It must resume `AudioContext` inside the user gesture. The app root calls `unlockAudio` on pointer down for iOS Safari. Do not autoplay on load.
 
 ## Copy and assets
 

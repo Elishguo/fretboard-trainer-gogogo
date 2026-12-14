@@ -3,6 +3,7 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -11,7 +12,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -28,11 +29,41 @@ jobs:
       - run: npm run build
         env:
           VITE_BASE: /fretboard-trainer-gogogo/
+      - name: Check Pages bundle
+        run: |
+          set -eu
+          test -f dist/sw.js
+          test -f dist/registerSW.js
+          test -f dist/manifest.webmanifest
+          test -f dist/apple-touch-icon.png
+          test -f dist/pwa-192.png
+          test -f dist/pwa-512.png
+          test -f dist/favicon.svg
+          test -f dist/samples/guitar/40.mp3
+          test -f dist/samples/guitar/86.mp3
+          grep -q "/fretboard-trainer-gogogo/sw.js" dist/registerSW.js
+          grep -q "scope: '/fretboard-trainer-gogogo/'" dist/registerSW.js
+          grep -q "samples/guitar/40.mp3" dist/sw.js
+          grep -q "samples/guitar/86.mp3" dist/sw.js
+          grep -q "/fretboard-trainer-gogogo/apple-touch-icon.png" dist/index.html
+          python3 - <<'PY'
+          import json
+          manifest = json.load(open("dist/manifest.webmanifest"))
+          assert manifest["display"] == "standalone"
+          assert manifest["start_url"] == "./"
+          assert manifest["scope"] == "./"
+          assert manifest["name"] and manifest["short_name"]
+          sizes = {icon["sizes"] for icon in manifest["icons"]}
+          assert "192x192" in sizes and "512x512" in sizes
+          print("pages bundle ok", len(manifest["icons"]), "icons")
+          PY
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:

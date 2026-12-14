@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "build:single": "tsc --noEmit && BUILD_SINGLE=1 vite build --outDir dist-single",
+    "build:single": "tsc --noEmit && VITE_EMBED_SAMPLES=1 BUILD_SINGLE=1 vite build --outDir dist-single",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest"

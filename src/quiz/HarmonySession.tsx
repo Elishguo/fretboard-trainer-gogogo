@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { playMidi } from '../audio/synth';
+import { playNotes } from '../audio/synth';
 import { Fretboard } from '../components/Fretboard';
 import { QuizHeader } from '../components/QuizHeader';
 import { Shell } from '../components/Shell';
 import { copy } from '../copy';
 import { getSkill, scopeForLesson, type Lesson } from '../model/catalog';
+import { midiAt } from '../model/fretboard';
 import { useOrientation } from '../hooks/useOrientation';
 import {
   accuracyOf,
@@ -91,7 +92,10 @@ export function HarmonySession({
     const correct = optionId === question.answerId;
     const elapsed = Date.now() - askedAt.current;
     reviewHarmony(question.cardId, skill, correct);
-    if (data.settings.sound) playMidi(question.midi);
+    if (data.settings.sound) {
+      const midis = [...new Set(question.marks.map((mark) => midiAt(mark.position)))].sort((a, b) => a - b).slice(0, 8);
+      playNotes(midis, question.kind === 'interval' ? 'sequence' : 'together');
+    }
     const answerLabel = question.options.find((option) => option.id === question.answerId)?.label ?? '';
     setSummary((prev) =>
       pushAnswer(prev, correct, elapsed, correct ? undefined : { key: question.cardId, label: `${question.prompt} ${answerLabel}` }),

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -38,10 +38,11 @@ export default defineConfig({
             ],
           },
           workbox: {
-            globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+            globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,mp3}'],
           },
         }),
     single ? inlineDiskIcons() : null,
+    guitarSampleModule(),
   ].filter((plugin) => plugin !== null),
 });
 
@@ -60,6 +61,31 @@ function inlineDiskIcons(): Plugin {
           .replace(/href="[^"]*favicon\.svg"/, `href="${svgHref}"`)
           .replace(/href="[^"]*apple-touch-icon\.png"/, `href="${pngHref}"`);
       },
+    },
+  };
+}
+
+/** In the single-file build, guitar mp3s become data URIs. Otherwise the module is empty and the app fetches files. */
+function guitarSampleModule(): Plugin {
+  const virtualId = 'virtual:guitar-samples';
+  const resolvedId = `\0${virtualId}`;
+  return {
+    name: 'guitar-samples',
+    resolveId(source) {
+      if (source === virtualId) return resolvedId;
+      return null;
+    },
+    load(id) {
+      if (id !== resolvedId) return null;
+      if (process.env.VITE_EMBED_SAMPLES !== '1') return 'export const samples = {}\n';
+      const dir = resolve('public/samples/guitar');
+      const samples: Record<string, string> = {};
+      for (const name of readdirSync(dir)) {
+        if (!name.endsWith('.mp3')) continue;
+        const bytes = readFileSync(resolve(dir, name));
+        samples[name.slice(0, -4)] = `data:audio/mpeg;base64,${bytes.toString('base64')}`;
+      }
+      return `export const samples = ${JSON.stringify(samples)}\n`;
     },
   };
 }

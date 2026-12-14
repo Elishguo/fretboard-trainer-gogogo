@@ -1,41 +1,33 @@
 import { midiToFrequency } from '../model/notes';
+import { getContext, unlockAudio } from './context';
+import { beginNoteGroup, startSample } from './samples';
 
-let context: AudioContext | null = null;
+export { unlockAudio };
 
-function ctor(): (new () => AudioContext) | null {
-  if (typeof window === 'undefined') return null;
-  const host = window as unknown as {
-    AudioContext?: new () => AudioContext;
-    webkitAudioContext?: new () => AudioContext;
-  };
-  return host.AudioContext ?? host.webkitAudioContext ?? null;
-}
+export type PlayStyle = 'together' | 'sequence';
 
-function getContext(): AudioContext | null {
-  const AudioCtx = ctor();
-  if (!AudioCtx) return null;
-  if (!context) {
-    try {
-      context = new AudioCtx();
-    } catch {
-      return null;
-    }
-  }
-  return context;
-}
-
-/** Call from the first tap so iOS Safari lets later notes play. */
-export function unlockAudio(): void {
-  const ctx = getContext();
-  if (ctx && ctx.state === 'suspended') void ctx.resume();
-}
-
+/** One guitar note. Falls back to the oscillator if the sample cannot load. */
 export function playMidi(midi: number): void {
+  playNotes([midi], 'together');
+}
+
+/** Several pitches at once (a chord) or as a short strum. */
+export function playNotes(midis: readonly number[], style: PlayStyle = 'together'): void {
+  const group = beginNoteGroup();
+  midis.forEach((midi, index) => {
+    const delay = style === 'sequence' ? index * 0.14 : 0;
+    void startSample(midi, delay, group).then((result) => {
+      if (result === 'missing') playSynth(midi, delay);
+    });
+  });
+}
+
+function playSynth(midi: number, delaySec = 0): void {
   const ctx = getContext();
   if (!ctx) return;
   if (ctx.state === 'suspended') void ctx.resume();
   try {
-    const now = ctx.currentTime;
+    const now = ctx.currentTime + Math.max(0, delaySec);
     const freq = midiToFrequency(midi);
     const master = ctx.createGain();
     master.gain.setValueAtTime(0.9, now);

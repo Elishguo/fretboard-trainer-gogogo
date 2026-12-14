@@ -8,7 +8,7 @@
 
 This is a local-only guitar fretboard trainer. The app UI is English; note names stay letters (C, F#). Vite + React + TypeScript PWA. No backend. See `docs/PRODUCT.md` for the spec, `docs/DESIGN.md` for the palette, and `AGENTS.md` if you are continuing the code.
 
-`npm run build:single` writes `dist-single/fretboard-trainer.html`. Open that file directly in Safari or Chrome (`file://`). It inlines JS, CSS, and icons, and does not register a service worker. `npm run build` is unchanged and is what GitHub Pages uses.
+`npm run build:single` writes `dist-single/fretboard-trainer.html`. Open that file directly in Safari or Chrome (`file://`). It inlines JS, CSS, icons, and the guitar samples, and does not register a service worker. `npm run build` is unchanged and is what GitHub Pages uses. Sample credit is in `public/samples/CREDITS.md`.
 
 ## 在电脑上跑
 

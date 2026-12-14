@@ -101,10 +101,11 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .screen.has-tab { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 
-.top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 22px; }
+.top { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; margin-bottom: 22px; }
 .brand-lockup { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .brand-lockup .eyebrow { margin-bottom: 0; }
-.brand-mark { width: 28px; height: 28px; border-radius: 8px; flex: none; }
+.brand-mark { width: 32px; height: 32px; border-radius: 10px; flex: none; }
+.home-hello { font-size: clamp(26px, 7.4vw, 30px); white-space: nowrap; }
 .top.tight { margin-bottom: 8px; }
 .eyebrow {
   font-size: 13px;
@@ -131,6 +132,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   color: var(--peach-ink);
   box-shadow: var(--shadow);
 }
+.streak-pill { white-space: nowrap; flex-shrink: 0; }
 .level-line {
   display: flex;
   justify-content: space-between;

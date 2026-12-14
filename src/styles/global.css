@@ -133,6 +133,22 @@ ul { margin: 0; padding: 0; list-style: none; }
   box-shadow: var(--shadow);
 }
 .streak-pill { white-space: nowrap; flex-shrink: 0; }
+.audio-hint {
+  position: fixed;
+  z-index: 8;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(420px, calc(100% - 24px));
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: var(--butter);
+  color: var(--butter-ink);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+}
 .level-line {
   display: flex;
   justify-content: space-between;
@@ -406,8 +422,19 @@ ul { margin: 0; padding: 0; list-style: none; }
   --fb-glow-known: #d4f3e4;
   --fb-glow-ask: #ffe4d6;
 }
-.fret-scroll.heat, .fret-scroll.preview { flex: none; max-height: 460px; margin-bottom: 8px; }
-.fret-scroll.preview { max-height: 240px; }
+.fret-scroll.heat { flex: none; max-height: 460px; margin-bottom: 8px; }
+.fret-scroll.preview {
+  flex: none;
+  width: min(260px, 100%);
+  max-height: none;
+  margin: 16px auto 0;
+  overflow: visible;
+}
+.fret-scroll.preview .fret-svg {
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
 .quiz-dock { padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
 .prompt h2 { font-size: 22px; letter-spacing: -0.02em; }
 .prompt p { font-size: 13px; }
@@ -481,6 +508,27 @@ ul { margin: 0; padding: 0; list-style: none; }
 .board-label { font-size: 13px; font-weight: 700; fill: var(--fb-ink, var(--board-ink)); font-family: var(--font); }
 .board-label.is-strong { fill: var(--fb-ink-strong, #fff); }
 .mark-group { pointer-events: none; }
+.tap-ripple {
+  fill: rgba(251, 231, 166, 0.45);
+  stroke: #f5d76e;
+  stroke-width: 3;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tap-ripple 450ms ease-out forwards;
+}
+@keyframes tap-ripple {
+  from { transform: scale(1); opacity: 0.95; }
+  to { transform: scale(2.2); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tap-ripple { animation: tap-glow 450ms ease-out forwards; }
+  @keyframes tap-glow {
+    0% { opacity: 0.2; }
+    40% { opacity: 0.95; }
+    100% { opacity: 0; }
+  }
+}
 .mark { stroke: transparent; }
 .mark-ask, .mark-asked { fill: var(--fb-ask, #fffaf6); stroke: var(--fb-ask-stroke, var(--peach-deep)); stroke-width: 3; }
 .mark-correct, .mark-found, .mark-known { fill: var(--fb-known, var(--good)); }

@@ -1,5 +1,10 @@
 import { samplePlayback } from './sampleMap';
-import { getContext } from './context';
+import { getContext, resumeForPlayback } from './context';
+
+export function sampleUrl(fileMidi: number, base = import.meta.env.BASE_URL): string {
+  const prefix = base.endsWith('/') ? base : `${base}/`;
+  return `${prefix}samples/guitar/${fileMidi}.mp3`;
+}
 
 const cache = new Map<number, AudioBuffer>();
 const pending = new Map<number, Promise<AudioBuffer | null>>();
@@ -28,13 +33,13 @@ export function beginNoteGroup(): number {
 }
 
 export async function startSample(midi: number, delaySec: number, group: number): Promise<'played' | 'missing' | 'stale'> {
-  const ctx = getContext();
-  if (!ctx) return 'missing';
-  if (ctx.state === 'suspended') void ctx.resume();
   const playback = samplePlayback(midi);
+  const ctx = await resumeForPlayback();
+  if (!ctx) return 'missing';
   const buffer = await loadBuffer(ctx, playback.midi);
   if (!buffer) return 'missing';
   if (group !== generation) return 'stale';
+  if (ctx.state !== 'running') await ctx.resume().catch(() => undefined);
   try {
     const source = ctx.createBufferSource();
     source.buffer = buffer;
@@ -89,11 +94,11 @@ async function loadBuffer(ctx: AudioContext, fileMidi: number): Promise<AudioBuf
 async function fetchAndDecode(ctx: AudioContext, fileMidi: number): Promise<AudioBuffer | null> {
   try {
     const embedded = await embeddedUri(fileMidi);
-    const url = embedded ?? `${import.meta.env.BASE_URL}samples/guitar/${fileMidi}.mp3`;
+    const url = embedded ?? sampleUrl(fileMidi);
     const response = await fetch(url);
     if (!response.ok) return null;
     const bytes = await response.arrayBuffer();
-    return await ctx.decodeAudioData(bytes.slice(0));
+    return await decodeBuffer(ctx, bytes);
   } catch {
     return null;
   }
@@ -103,6 +108,34 @@ function embeddedUri(fileMidi: number): Promise<string | null> {
   if (import.meta.env.VITE_EMBED_SAMPLES !== '1') return Promise.resolve(null);
   embeddedPromise ??= import('virtual:guitar-samples').then((mod) => mod.samples);
   return embeddedPromise.then((samples) => samples[String(fileMidi)] ?? null);
+}
+
+/** Promise form on modern browsers, callback form on older Safari. */
+function decodeBuffer(ctx: AudioContext, bytes: ArrayBuffer): Promise<AudioBuffer | null> {
+  const copy = bytes.slice(0);
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (buffer: AudioBuffer | null) => {
+      if (settled) return;
+      settled = true;
+      resolve(buffer);
+    };
+    try {
+      const pending = ctx.decodeAudioData(
+        copy,
+        (buffer) => finish(buffer),
+        () => finish(null),
+      );
+      if (pending && typeof (pending as Promise<AudioBuffer>).then === 'function') {
+        void (pending as Promise<AudioBuffer>).then(
+          (buffer) => finish(buffer),
+          () => finish(null),
+        );
+      }
+    } catch {
+      finish(null);
+    }
+  });
 }
 
 function fadeSource(note: LiveNote, now: number): void {

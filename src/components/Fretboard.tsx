@@ -1,4 +1,13 @@
-import { useId } from 'react';
+import { useEffect, useId, useState } from 'react';
+
+const NOTE_RADIUS = 15;
+let rippleSerial = 0;
+
+interface Ripple {
+  id: number;
+  x: number;
+  y: number;
+}
 import { copy } from '../copy';
 import { STANDARD_OPEN_PC, STRING_LABELS, pitchClassAt, type BoardScope, type FretPosition } from '../model/fretboard';
 import { spell } from '../model/notes';
@@ -40,9 +49,22 @@ export function Fretboard({
   theme?: FretboardTheme;
 }) {
   const rawId = useId().replace(/:/g, '');
+  const [ripples, setRipples] = useState<Ripple[]>([]);
+  const askKey = marks
+    .filter((mark) => mark.role === 'ask')
+    .map((mark) => `${mark.stringIndex}:${mark.fret}`)
+    .join(',');
   const nutLabels = Array.from({ length: 6 }, (_, stringIndex) =>
     showOpenNames ? spell(STANDARD_OPEN_PC[stringIndex] ?? 0, accidental) : String(6 - stringIndex),
   );
+  const spawnRipple = (x: number, y: number) => {
+    const id = rippleSerial += 1;
+    setRipples((current) => [...current, { id, x, y }]);
+    window.setTimeout(() => {
+      setRipples((current) => current.filter((ripple) => ripple.id !== id));
+    }, 480);
+  };
+
   const geometry = layoutFretboard({
     minFret: scope.minFret,
     maxFret: scope.maxFret,
@@ -53,6 +75,17 @@ export function Fretboard({
     gap,
   });
   const markAt = new Map(marks.map((mark) => [`${mark.stringIndex}:${mark.fret}`, mark]));
+
+  useEffect(() => {
+    if (!askKey) return;
+    for (const mark of marks) {
+      if (mark.role !== 'ask') continue;
+      const point = geometry.points.find((item) => item.stringIndex === mark.stringIndex && item.fret === mark.fret);
+      if (point) spawnRipple(point.x, point.y);
+    }
+    // The highlighted spot is the cue. Re-run only when that spot changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [askKey]);
 
   return (
     <svg
@@ -173,12 +206,15 @@ export function Fretboard({
               if (event.pointerType !== 'mouse') event.currentTarget.blur();
             }}
             onClick={() => {
-              if (!point.disabled) onTap?.({ stringIndex: point.stringIndex, fret: point.fret });
+              if (point.disabled) return;
+              spawnRipple(point.x, point.y);
+              onTap?.({ stringIndex: point.stringIndex, fret: point.fret });
             }}
             onKeyDown={(event) => {
               if (!onTap || point.disabled) return;
               if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();
+                spawnRipple(point.x, point.y);
                 onTap({ stringIndex: point.stringIndex, fret: point.fret });
               }
             }}
@@ -194,7 +230,7 @@ export function Fretboard({
             {glow ? (
               <circle cx={point.x} cy={point.y} r={18} className={cx('mark-glow', `glow-${mark.role}`)} filter={`url(#${rawId}-glow)`} />
             ) : null}
-            <circle cx={point.x} cy={point.y} r={15} className={cx('mark', `mark-${mark.role}`)} />
+            <circle cx={point.x} cy={point.y} r={NOTE_RADIUS} className={cx('mark', `mark-${mark.role}`)} />
             {mark.label ? (
               <text x={point.x} y={point.y} textAnchor="middle" dominantBaseline="central" className={cx('mark-label', `label-${mark.role}`)}>
                 {mark.label}
@@ -203,6 +239,9 @@ export function Fretboard({
           </g>
         );
       })}
+      {ripples.map((ripple) => (
+        <circle key={ripple.id} className="tap-ripple" cx={ripple.x} cy={ripple.y} r={NOTE_RADIUS} />
+      ))}
     </svg>
   );
 }

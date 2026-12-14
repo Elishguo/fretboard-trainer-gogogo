@@ -61,6 +61,13 @@ export function NoteSession({
   const question = mode === 'speed' ? speedQuestion : queue[index];
   const empty = !question;
 
+  useEffect(() => {
+    if (!question || feedback) return;
+    if (question.mode === 'name' && question.position && data.settings.sound) {
+      playMidi(midiAt(question.position));
+    }
+  }, [question, feedback, data.settings.sound]);
+
   const finish = () => {
     if (finished.current) return;
     finished.current = true;
@@ -147,8 +154,7 @@ export function NoteSession({
     const correct = gradeFretTap(question, position);
     const elapsed = Date.now() - askedAt.current;
     reviewPositions([{ position, correct, elapsedMs: elapsed }]);
-    const heard = correct ? position : (question.targets[0] ?? position);
-    play(midiAt(heard));
+    play(midiAt(position));
     const name = spell(question.pitchClass, data.settings.accidental);
     const label = findMissLabel(question, data.settings);
     setSummary((prev) => pushAnswer(prev, correct, elapsed, correct ? undefined : { key: `find:${question.pitchClass}`, label }));

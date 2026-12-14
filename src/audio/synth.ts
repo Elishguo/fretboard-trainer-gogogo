@@ -1,8 +1,8 @@
 import { midiToFrequency } from '../model/notes';
-import { getContext, unlockAudio } from './context';
+import { getContext, isAudioRunning, resumeForPlayback, unlockAudio } from './context';
 import { beginNoteGroup, startSample } from './samples';
 
-export { unlockAudio };
+export { isAudioRunning, unlockAudio };
 
 export type PlayStyle = 'together' | 'sequence';
 
@@ -13,6 +13,7 @@ export function playMidi(midi: number): void {
 
 /** Several pitches at once (a chord) or as a short strum. */
 export function playNotes(midis: readonly number[], style: PlayStyle = 'together'): void {
+  void resumeForPlayback();
   const group = beginNoteGroup();
   midis.forEach((midi, index) => {
     const delay = style === 'sequence' ? index * 0.14 : 0;
@@ -25,7 +26,7 @@ export function playNotes(midis: readonly number[], style: PlayStyle = 'together
 function playSynth(midi: number, delaySec = 0): void {
   const ctx = getContext();
   if (!ctx) return;
-  if (ctx.state === 'suspended') void ctx.resume();
+  if (ctx.state !== 'running') void ctx.resume();
   try {
     const now = ctx.currentTime + Math.max(0, delaySec);
     const freq = midiToFrequency(midi);

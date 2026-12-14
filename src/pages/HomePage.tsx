@@ -48,6 +48,12 @@ export function HomePage() {
         </Link>
       </section>
 
+      <Link className="card basics-entry" to="/basics">
+        <p className="eyebrow">{copy.basics.kicker}</p>
+        <strong>{copy.basics.homeTitle}</strong>
+        <span>{copy.basics.homeBlurb}</span>
+      </Link>
+
       {!data.placement ? (
         <section className="card hero-card">
           <p className="eyebrow">{copy.home.placementEyebrow}</p>

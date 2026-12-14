@@ -57,6 +57,7 @@ English, short: a local-only fretboard trainer. Five skills, four note drills, a
 | 路径 | 页面 |
 | --- | --- |
 | `/#/` | 今日。问候、连续天数、摸底入口、今日练习、四个快速开始、本周 |
+| `/#/basics` | 两页图解入门：音名/唱名/数字与全半音，空弦，一品=半音，每根弦上的 C，G 大调。 |
 | `/#/placement` | 摸底。介绍、12 题、结果 |
 | `/#/skills` | 五项技能和进度 |
 | `/#/skills/:skillId` | 课程列表。音名还有四种练法 |

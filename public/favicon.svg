@@ -1,14 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="指板训练">
-  <rect width="64" height="64" rx="16" fill="#E7B57C"/>
-  <rect x="4" y="4" width="56" height="56" rx="14" fill="#F0D2A6"/>
-  <rect x="10" y="8" width="4" height="48" rx="1" fill="#FBF6EE"/>
-  <g stroke="#6A4A32" stroke-linecap="round" fill="none">
-    <path d="M14 14h38" stroke-width="3"/>
-    <path d="M14 22h38" stroke-width="2.4"/>
-    <path d="M14 30h38" stroke-width="2"/>
-    <path d="M14 38h38" stroke-width="1.6"/>
-    <path d="M14 46h38" stroke-width="1.2"/>
-    <path d="M14 52h38" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" fill="#FFF7F3"/>
+  <g transform="translate(256 265)">
+    <!-- Neck and headstock -->
+    <rect x="-26" y="-168" width="52" height="150" rx="18" fill="#E890A8"/>
+    <rect x="-40" y="-214" width="80" height="62" rx="22" fill="#F6B8C8"/>
+    <rect x="-40" y="-214" width="80" height="62" rx="22" stroke="#E890A8" stroke-width="6"/>
+    <g fill="#E890A8">
+      <circle cx="-52" cy="-196" r="11"/>
+      <circle cx="-58" cy="-176" r="11"/>
+      <circle cx="-52" cy="-156" r="11"/>
+      <circle cx="52" cy="-196" r="11"/>
+      <circle cx="58" cy="-176" r="11"/>
+      <circle cx="52" cy="-156" r="11"/>
+    </g>
+    <g fill="#FFF7F3">
+      <circle cx="-52" cy="-196" r="4.5"/>
+      <circle cx="-58" cy="-176" r="4.5"/>
+      <circle cx="-52" cy="-156" r="4.5"/>
+      <circle cx="52" cy="-196" r="4.5"/>
+      <circle cx="58" cy="-176" r="4.5"/>
+      <circle cx="52" cy="-156" r="4.5"/>
+    </g>
+    <rect x="-22" y="-156" width="44" height="8" rx="3" fill="#FFF7F3"/>
+    <!-- Chubby body -->
+    <path
+      fill="#F6B8C8"
+      d="M0 -96
+         C62 -96 104 -70 112 -28
+         C120 8 104 28 92 46
+         C124 74 118 132 92 160
+         C70 184 40 196 0 196
+         C-40 196 -70 184 -92 160
+         C-118 132 -124 74 -92 46
+         C-104 28 -120 8 -112 -28
+         C-104 -70 -62 -96 0 -96Z"
+    />
+    <g transform="translate(-18 -48) rotate(-24)">
+      <ellipse cx="0" cy="0" rx="52" ry="16" fill="#FFFFFF" opacity="0.38"/>
+    </g>
+    <g stroke="#E890A8" stroke-linecap="round">
+      <path d="M-10 -148v246" stroke-width="3.2"/>
+      <path d="M-3 -148v246" stroke-width="2.6"/>
+      <path d="M4 -148v246" stroke-width="2.2"/>
+      <path d="M11 -148v246" stroke-width="1.8"/>
+    </g>
+    <ellipse cx="-58" cy="48" rx="20" ry="13" fill="#E890A8" opacity="0.45"/>
+    <ellipse cx="58" cy="48" rx="20" ry="13" fill="#E890A8" opacity="0.45"/>
+    <circle cx="0" cy="18" r="40" fill="#FFF7F3"/>
+    <circle cx="0" cy="18" r="28" fill="none" stroke="#E890A8" stroke-width="7"/>
+    <rect x="-36" y="92" width="72" height="14" rx="7" fill="#E890A8"/>
+    <!-- Tiny heart on the upper bout -->
+    <path
+      fill="#E890A8"
+      d="M62 -28
+         c0 8 -12 16 -16 20
+         c-4 -4 -16 -12 -16 -20
+         c0 -6 4 -10 8 -10
+         c3 0 6 2 8 5
+         c2 -3 5 -5 8 -5
+         c4 0 8 4 8 10Z"
+    />
+    <!-- Sparkle -->
+    <path fill="#E890A8" d="M-78 -78 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5Z"/>
   </g>
-  <circle cx="36" cy="30" r="5" fill="#2F8F62"/>
 </svg>

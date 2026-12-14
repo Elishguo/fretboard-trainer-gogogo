@@ -38,7 +38,10 @@ jobs:
           test -f dist/apple-touch-icon.png
           test -f dist/pwa-192.png
           test -f dist/pwa-512.png
+          test -f dist/pwa-512-maskable.png
           test -f dist/favicon.svg
+          test -f dist/favicon-32.png
+          test -f dist/logo.svg
           test -f dist/samples/guitar/40.mp3
           test -f dist/samples/guitar/86.mp3
           grep -q "/fretboard-trainer-gogogo/sw.js" dist/registerSW.js
@@ -52,9 +55,12 @@ jobs:
           assert manifest["display"] == "standalone"
           assert manifest["start_url"] == "./"
           assert manifest["scope"] == "./"
-          assert manifest["name"] and manifest["short_name"]
+          assert manifest["name"] == "Fretboard Trainer"
+          assert manifest["short_name"] == "Fretboard"
           sizes = {icon["sizes"] for icon in manifest["icons"]}
+          purposes = {icon.get("purpose", "any") for icon in manifest["icons"]}
           assert "192x192" in sizes and "512x512" in sizes
+          assert "maskable" in purposes
           print("pages bundle ok", len(manifest["icons"]), "icons")
           PY
       - uses: actions/upload-pages-artifact@v3

@@ -18,9 +18,9 @@ export default defineConfig({
       ? viteSingleFile({ removeViteModuleLoader: true, outputFileName: 'fretboard-trainer.html' })
       : VitePWA({
           registerType: 'autoUpdate',
-          includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+          includeAssets: ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'logo.svg'],
           manifest: {
-            name: 'Fretboard',
+            name: 'Fretboard Trainer',
             short_name: 'Fretboard',
             description:
               'A personal guitar fretboard trainer. Notes, intervals, triads, scales, and arpeggios. Saved on this device.',
@@ -32,9 +32,9 @@ export default defineConfig({
             background_color: '#F6F3EE',
             theme_color: '#F6F3EE',
             icons: [
-              { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
+              { src: 'pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
               { src: 'pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-              { src: 'pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+              { src: 'pwa-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
             ],
           },
           workbox: {
@@ -54,11 +54,14 @@ function inlineDiskIcons(): Plugin {
       order: 'post',
       handler(html) {
         const svg = readFileSync(resolve('public/favicon.svg'));
+        const png32 = readFileSync(resolve('public/favicon-32.png'));
         const png = readFileSync(resolve('public/apple-touch-icon.png'));
         const svgHref = `data:image/svg+xml,${encodeURIComponent(svg.toString('utf8'))}`;
+        const png32Href = `data:image/png;base64,${png32.toString('base64')}`;
         const pngHref = `data:image/png;base64,${png.toString('base64')}`;
         return html
           .replace(/href="[^"]*favicon\.svg"/, `href="${svgHref}"`)
+          .replace(/href="[^"]*favicon-32\.png"/, `href="${png32Href}"`)
           .replace(/href="[^"]*apple-touch-icon\.png"/, `href="${pngHref}"`);
       },
     },

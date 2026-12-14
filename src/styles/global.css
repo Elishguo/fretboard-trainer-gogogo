@@ -102,6 +102,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 .screen.has-tab { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 
 .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 22px; }
+.brand-lockup { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.brand-lockup .eyebrow { margin-bottom: 0; }
+.brand-mark { width: 28px; height: 28px; border-radius: 8px; flex: none; }
 .top.tight { margin-bottom: 8px; }
 .eyebrow {
   font-size: 13px;

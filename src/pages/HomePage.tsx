@@ -18,7 +18,10 @@ export function HomePage() {
     <Shell tab>
       <header className="top">
         <div>
-          <p className="eyebrow">{copy.home.brand}</p>
+          <div className="brand-lockup">
+            <img className="brand-mark" src={`${import.meta.env.BASE_URL}logo.svg`} alt="" />
+            <p className="eyebrow">{copy.home.brand}</p>
+          </div>
           <h1>{dayPart(now)}</h1>
         </div>
         <div className="streak-pill">{streakLabel(data.streak.current)}</div>

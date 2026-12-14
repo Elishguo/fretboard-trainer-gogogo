@@ -1,16 +1,17 @@
 import { NavLink } from 'react-router-dom';
+import { copy } from '../copy';
 import { cx } from '../lib/cx';
 
 const TABS = [
-  { to: '/', label: '今日', icon: 'sun' },
-  { to: '/skills', label: '技能', icon: 'grid' },
-  { to: '/progress', label: '进度', icon: 'map' },
-  { to: '/settings', label: '设置', icon: 'sliders' },
+  { to: '/', label: copy.tabs.today, icon: 'sun' },
+  { to: '/skills', label: copy.tabs.skills, icon: 'grid' },
+  { to: '/progress', label: copy.tabs.progress, icon: 'map' },
+  { to: '/settings', label: copy.tabs.settings, icon: 'sliders' },
 ] as const;
 
 export function TabBar() {
   return (
-    <nav className="tabbar" aria-label="主导航">
+    <nav className="tabbar" aria-label={copy.tabs.nav}>
       {TABS.map((tab) => (
         <NavLink key={tab.to} to={tab.to} end={tab.to === '/'} className={({ isActive }) => cx('tab', isActive && 'is-active')}>
           <TabIcon name={tab.icon} />

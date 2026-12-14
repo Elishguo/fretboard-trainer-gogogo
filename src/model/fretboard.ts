@@ -1,3 +1,4 @@
+import { copy, describeSpot } from '../copy';
 import { isNatural, mod12, type PitchClass } from './notes';
 import type { NoteFilter } from './types';
 
@@ -22,8 +23,8 @@ export const STANDARD_OPEN_PC = [4, 9, 2, 7, 11, 4] as const;
 /** Open-string MIDI numbers: E2 A2 D3 G3 B3 E4. */
 export const STANDARD_OPEN_MIDI = [40, 45, 50, 55, 59, 64] as const;
 
-/** Guitar string numbers, low E first: 6弦 … 1弦. */
-export const STRING_LABELS = ['6弦', '5弦', '4弦', '3弦', '2弦', '1弦'] as const;
+/** Guitar string numbers, low E first: 6th … 1st. */
+export const STRING_LABELS = copy.strings;
 
 export const STRING_GAUGES = [3.4, 2.7, 2.15, 1.7, 1.3, 1.05] as const;
 
@@ -98,6 +99,5 @@ export function positionsForPitchClass(pitchClass: PitchClass, scope: BoardScope
 }
 
 export function describePosition(position: FretPosition, noteName: string): string {
-  const place = position.fret === 0 ? '空弦' : `${position.fret}品`;
-  return `${STRING_LABELS[position.stringIndex]} ${place} · ${noteName}`;
+  return describeSpot(STRING_LABELS[position.stringIndex] ?? '', position.fret, noteName);
 }

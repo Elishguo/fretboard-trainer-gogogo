@@ -118,7 +118,7 @@ describe('fretboard', () => {
 describe('harmony', () => {
   it('lists semitone-to-octave intervals, including the tritone', () => {
     expect(INTERVALS.map((interval) => interval.semitones)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-    expect(INTERVALS.find((interval) => interval.semitones === 6)?.label).toBe('三全音');
+    expect(INTERVALS.find((interval) => interval.semitones === 6)?.label).toBe('tritone');
   });
 
   it('builds triads, inversions, scales, and seventh arpeggios', () => {
@@ -239,7 +239,7 @@ describe('review and placement', () => {
       '2026-12-19',
       '2026-12-20',
     ]);
-    expect(days[0]).toMatchObject({ weekday: '一', isToday: true, isFuture: false });
+    expect(days[0]).toMatchObject({ weekday: 'Mo', isToday: true, isFuture: false });
     expect(days[6]?.isFuture).toBe(true);
   });
 
@@ -249,7 +249,7 @@ describe('review and placement', () => {
     expect(levelFromAccuracy(0.7)).toBe('intermediate');
     expect(levelFromAccuracy(0.9)).toBe('advanced');
     const placed = applyPlacement(defaultAppData(), 0.95, new Date(2026, 11, 14));
-    expect(placed.placement?.levelLabel).toBe('熟练');
+    expect(placed.placement?.levelLabel).toBe('Comfortable');
     expect(placed.lessons['notes-open']?.skipped).toBe(true);
     expect(placed.lessons['notes-sharp-1-5']?.status).toBe('done');
     expect(placed.lessons['notes-mid']).toBeUndefined();

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Fretboard } from '../components/Fretboard';
 import { Shell } from '../components/Shell';
+import { copy } from '../copy';
 import { STANDARD_OPEN_PC } from '../model/fretboard';
 import { spell } from '../model/notes';
 import { ABSOLUTE_MAX_FRET } from '../model/fretboard';
@@ -27,14 +28,14 @@ export function SettingsPage() {
     <Shell tab>
       <header className="top">
         <div>
-          <p className="eyebrow">只存在这台设备</p>
-          <h1>设置</h1>
+          <p className="eyebrow">{copy.settings.eyebrow}</p>
+          <h1>{copy.settings.title}</h1>
         </div>
       </header>
 
       <section className="card">
-        <h2>指板</h2>
-        <p className="muted">至少留一根弦。默认 0–12 品，六根弦一共 78 个位置。</p>
+        <h2>{copy.settings.neck}</h2>
+        <p className="muted">{copy.settings.neckHelp}</p>
         <div className="string-row">
           {STANDARD_OPEN_PC.map((pc, stringIndex) => {
             const on = settings.enabledStrings.includes(stringIndex);
@@ -53,38 +54,38 @@ export function SettingsPage() {
           })}
         </div>
         <div className="fret-bounds">
-          <Stepper label="最低品" value={settings.minFret} min={0} max={ABSOLUTE_MAX_FRET} onChange={(value) => setFret('min', value)} />
-          <Stepper label="最高品" value={settings.maxFret} min={0} max={ABSOLUTE_MAX_FRET} onChange={(value) => setFret('max', value)} />
+          <Stepper label={copy.settings.minFret} value={settings.minFret} min={0} max={ABSOLUTE_MAX_FRET} onChange={(value) => setFret('min', value)} />
+          <Stepper label={copy.settings.maxFret} value={settings.maxFret} min={0} max={ABSOLUTE_MAX_FRET} onChange={(value) => setFret('max', value)} />
         </div>
       </section>
 
       <section className="card">
-        <h2>音名</h2>
-        <p className="field-label">出题范围</p>
-        <div className="segment" role="group" aria-label="出题范围">
+        <h2>{copy.settings.notes}</h2>
+        <p className="field-label">{copy.settings.range}</p>
+        <div className="segment" role="group" aria-label={copy.settings.rangeLabel}>
           <SegmentButton on={settings.noteFilter === 'chromatic'} onClick={() => patchSettings({ noteFilter: 'chromatic' satisfies NoteFilter })}>
-            十二个音
+            {copy.settings.chromatic}
           </SegmentButton>
           <SegmentButton on={settings.noteFilter === 'naturals'} onClick={() => patchSettings({ noteFilter: 'naturals' satisfies NoteFilter })}>
-            只练自然音
+            {copy.settings.naturals}
           </SegmentButton>
         </div>
-        <p className="field-label">升降号写法</p>
-        <div className="segment" role="group" aria-label="升降号写法">
+        <p className="field-label">{copy.settings.spelling}</p>
+        <div className="segment" role="group" aria-label={copy.settings.spellingLabel}>
           <SegmentButton on={settings.accidental === 'sharp'} onClick={() => patchSettings({ accidental: 'sharp' satisfies AccidentalStyle })}>
-            升号 C#
+            {copy.settings.sharp}
           </SegmentButton>
           <SegmentButton on={settings.accidental === 'flat'} onClick={() => patchSettings({ accidental: 'flat' satisfies AccidentalStyle })}>
-            降号 Db
+            {copy.settings.flat}
           </SegmentButton>
         </div>
       </section>
 
       <section className="card">
-        <h2>左右手</h2>
+        <h2>{copy.settings.hands}</h2>
         <Toggle
-          label="左手镜像"
-          detail="琴颈换到另一边，低音弦也跟着换。"
+          label={copy.settings.left}
+          detail={copy.settings.leftDetail}
           checked={settings.leftHanded}
           onChange={(checked) => patchSettings({ leftHanded: checked })}
         />
@@ -102,26 +103,26 @@ export function SettingsPage() {
       </section>
 
       <section className="card">
-        <h2>声音</h2>
+        <h2>{copy.settings.sound}</h2>
         <Toggle
-          label="答完播放这个音"
-          detail="第一次点按会打开手机的声音权限。"
+          label={copy.settings.soundLabel}
+          detail={copy.settings.soundDetail}
           checked={settings.sound}
           onChange={(checked) => patchSettings({ sound: checked })}
         />
       </section>
 
       <section className="card">
-        <h2>练习提醒</h2>
+        <h2>{copy.settings.reminder}</h2>
         <Toggle
-          label="每天提醒"
-          detail="到点之后如果今天还没练，首页会提示。系统通知还没接。"
+          label={copy.settings.reminderLabel}
+          detail={copy.settings.reminderDetail}
           checked={settings.reminderTime !== null}
           onChange={(checked) => patchSettings({ reminderTime: checked ? settings.reminderTime ?? '20:00' : null })}
         />
         {settings.reminderTime ? (
           <label className="time-label">
-            时间
+            {copy.settings.time}
             <input
               type="time"
               value={settings.reminderTime}
@@ -132,19 +133,19 @@ export function SettingsPage() {
       </section>
 
       <section className="card">
-        <h2>调弦</h2>
-        <p className="tuning-now">标准调弦 · {tuning}</p>
+        <h2>{copy.settings.tuning}</h2>
+        <p className="tuning-now">{copy.settings.standard(tuning)}</p>
         <div className="tuning-later">
           <span>Drop D</span>
           <span>Open G</span>
           <span>DADGAD</span>
         </div>
-        <p className="muted">其他调弦以后再加。现在所有音都按标准音高算。</p>
+        <p className="muted">{copy.settings.tuningLater}</p>
       </section>
 
       <section className="card">
-        <h2>数据</h2>
-        <p className="muted">进度、连续天数和复习卡片都在这个浏览器里，没有账号。</p>
+        <h2>{copy.settings.data}</h2>
+        <p className="muted">{copy.settings.dataHelp}</p>
         {armed ? (
           <div className="stack">
             <button
@@ -155,20 +156,18 @@ export function SettingsPage() {
                 setArmed(false);
               }}
             >
-              确认清除练习记录
+              {copy.settings.confirmClear}
             </button>
             <button type="button" className="btn btn-text" onClick={() => setArmed(false)}>
-              取消
+              {copy.settings.cancel}
             </button>
           </div>
         ) : (
           <button type="button" className="btn btn-secondary" onClick={() => setArmed(true)}>
-            清除练习记录
+            {copy.settings.clear}
           </button>
         )}
-        <p className="credit">
-          结构上参考了开源项目 guitar-fretboard-trainer-web 的分层方式。那个仓库没有许可证，所以这里没有使用它的代码。本应用与 Fretboard Trainer Pro 无关。
-        </p>
+        <p className="credit">{copy.settings.credit}</p>
       </section>
     </Shell>
   );
@@ -191,11 +190,11 @@ function Stepper({
     <div className="stepper">
       <span>{label}</span>
       <div>
-        <button type="button" aria-label={`${label}减少`} disabled={value <= min} onClick={() => onChange(value - 1)}>
+        <button type="button" aria-label={`${copy.settings.less} ${label}`} disabled={value <= min} onClick={() => onChange(value - 1)}>
           −
         </button>
         <strong>{value}</strong>
-        <button type="button" aria-label={`${label}增加`} disabled={value >= max} onClick={() => onChange(value + 1)}>
+        <button type="button" aria-label={`${copy.settings.more} ${label}`} disabled={value >= max} onClick={() => onChange(value + 1)}>
           +
         </button>
       </div>

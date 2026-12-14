@@ -1,3 +1,4 @@
+import { copy, dayPartLabel } from '../copy';
 import type { Mastery, SkillId } from './types';
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
@@ -131,7 +132,7 @@ export interface WeekDay {
   isFuture: boolean;
 }
 
-const WEEKDAY_LABELS = ['一', '二', '三', '四', '五', '六', '日'] as const;
+const WEEKDAY_LABELS = copy.weekdays;
 
 /** Monday-first week that contains `now`. */
 export function weekDays(now: Date): WeekDay[] {
@@ -152,10 +153,5 @@ export function weekDays(now: Date): WeekDay[] {
 }
 
 export function dayPart(now: Date): string {
-  const hour = now.getHours();
-  if (hour < 5) return '夜深了';
-  if (hour < 11) return '早上好';
-  if (hour < 14) return '中午好';
-  if (hour < 18) return '下午好';
-  return '晚上好';
+  return dayPartLabel(now.getHours());
 }

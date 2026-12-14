@@ -1,3 +1,4 @@
+import { copy } from '../copy';
 import { cx } from '../lib/cx';
 
 export function QuizHeader({
@@ -20,7 +21,7 @@ export function QuizHeader({
   const width = `${Math.max(0, Math.min(1, progress)) * 100}%`;
   return (
     <header className="quiz-head">
-      <button type="button" className="icon-btn" onClick={onClose} aria-label="结束练习">
+      <button type="button" className="icon-btn" onClick={onClose} aria-label={copy.quiz.end}>
         ‹
       </button>
       <div className="quiz-head-copy">
@@ -38,9 +39,9 @@ export function QuizHeader({
         className={cx('icon-btn', !sound && 'is-muted')}
         onClick={onToggleSound}
         aria-pressed={sound}
-        aria-label={sound ? '关闭音效' : '打开音效'}
+        aria-label={sound ? copy.quiz.soundOn : copy.quiz.soundOff}
       >
-        {sound ? '听' : '静'}
+        {sound ? copy.quiz.soundOnShort : copy.quiz.soundOffShort}
       </button>
     </header>
   );

@@ -1,3 +1,4 @@
+import { copy } from '../copy';
 import { mod12, spell, type PitchClass } from './notes';
 import type { AccidentalStyle } from './types';
 
@@ -16,43 +17,43 @@ export interface IntervalDef {
 
 /** Minor second through the octave, tritone included. Unison is not a drill. */
 export const INTERVALS: readonly IntervalDef[] = [
-  { id: 'm2', semitones: 1, label: '小二度' },
-  { id: 'M2', semitones: 2, label: '大二度' },
-  { id: 'm3', semitones: 3, label: '小三度' },
-  { id: 'M3', semitones: 4, label: '大三度' },
-  { id: 'P4', semitones: 5, label: '纯四度' },
-  { id: 'TT', semitones: 6, label: '三全音' },
-  { id: 'P5', semitones: 7, label: '纯五度' },
-  { id: 'm6', semitones: 8, label: '小六度' },
-  { id: 'M6', semitones: 9, label: '大六度' },
-  { id: 'm7', semitones: 10, label: '小七度' },
-  { id: 'M7', semitones: 11, label: '大七度' },
-  { id: 'P8', semitones: 12, label: '纯八度' },
+  { id: 'm2', semitones: 1, label: copy.music.intervals.m2 },
+  { id: 'M2', semitones: 2, label: copy.music.intervals.M2 },
+  { id: 'm3', semitones: 3, label: copy.music.intervals.m3 },
+  { id: 'M3', semitones: 4, label: copy.music.intervals.M3 },
+  { id: 'P4', semitones: 5, label: copy.music.intervals.P4 },
+  { id: 'TT', semitones: 6, label: copy.music.intervals.TT },
+  { id: 'P5', semitones: 7, label: copy.music.intervals.P5 },
+  { id: 'm6', semitones: 8, label: copy.music.intervals.m6 },
+  { id: 'M6', semitones: 9, label: copy.music.intervals.M6 },
+  { id: 'm7', semitones: 10, label: copy.music.intervals.m7 },
+  { id: 'M7', semitones: 11, label: copy.music.intervals.M7 },
+  { id: 'P8', semitones: 12, label: copy.music.intervals.P8 },
 ];
 
-export const INVERSION_LABELS = ['原位', '第一转位', '第二转位'] as const;
+export const INVERSION_LABELS = copy.music.inversions;
 
 export const TRIADS: readonly NamedSet[] = [
-  { id: 'maj', label: '大三和弦', tones: [0, 4, 7] },
-  { id: 'min', label: '小三和弦', tones: [0, 3, 7] },
-  { id: 'dim', label: '减三和弦', tones: [0, 3, 6] },
-  { id: 'aug', label: '增三和弦', tones: [0, 4, 8] },
+  { id: 'maj', label: copy.music.triads.maj, tones: [0, 4, 7] },
+  { id: 'min', label: copy.music.triads.min, tones: [0, 3, 7] },
+  { id: 'dim', label: copy.music.triads.dim, tones: [0, 3, 6] },
+  { id: 'aug', label: copy.music.triads.aug, tones: [0, 4, 8] },
 ];
 
 export const SCALES: readonly NamedSet[] = [
-  { id: 'major', label: '大调', tones: [0, 2, 4, 5, 7, 9, 11] },
-  { id: 'naturalMinor', label: '自然小调', tones: [0, 2, 3, 5, 7, 8, 10] },
-  { id: 'majorPent', label: '大调五声', tones: [0, 2, 4, 7, 9] },
-  { id: 'minorPent', label: '小调五声', tones: [0, 3, 5, 7, 10] },
-  { id: 'blues', label: '布鲁斯', tones: [0, 3, 5, 6, 7, 10] },
+  { id: 'major', label: copy.music.scales.major, tones: [0, 2, 4, 5, 7, 9, 11] },
+  { id: 'naturalMinor', label: copy.music.scales.naturalMinor, tones: [0, 2, 3, 5, 7, 8, 10] },
+  { id: 'majorPent', label: copy.music.scales.majorPent, tones: [0, 2, 4, 7, 9] },
+  { id: 'minorPent', label: copy.music.scales.minorPent, tones: [0, 3, 5, 7, 10] },
+  { id: 'blues', label: copy.music.scales.blues, tones: [0, 3, 5, 6, 7, 10] },
 ];
 
 export const ARPEGGIOS: readonly NamedSet[] = [
-  { id: 'maj', label: '大三琶音', tones: [0, 4, 7] },
-  { id: 'min', label: '小三琶音', tones: [0, 3, 7] },
-  { id: 'dom7', label: '属七琶音', tones: [0, 4, 7, 10] },
-  { id: 'maj7', label: '大七琶音', tones: [0, 4, 7, 11] },
-  { id: 'm7', label: '小七琶音', tones: [0, 3, 7, 10] },
+  { id: 'maj', label: copy.music.arpeggios.maj, tones: [0, 4, 7] },
+  { id: 'min', label: copy.music.arpeggios.min, tones: [0, 3, 7] },
+  { id: 'dom7', label: copy.music.arpeggios.dom7, tones: [0, 4, 7, 10] },
+  { id: 'maj7', label: copy.music.arpeggios.maj7, tones: [0, 4, 7, 11] },
+  { id: 'm7', label: copy.music.arpeggios.m7, tones: [0, 3, 7, 10] },
 ];
 
 export function findById<T extends { id: string }>(items: readonly T[], id: string): T | undefined {

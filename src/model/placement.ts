@@ -1,3 +1,4 @@
+import { copy } from '../copy';
 import type { PlacementLevel } from './types';
 
 export interface PlacementResult {
@@ -15,24 +16,11 @@ export interface PlacementLevelMeta {
 }
 
 export const PLACEMENT_LEVELS: Record<PlacementLevel, PlacementLevelMeta> = {
-  intro: {
-    label: '入门',
-    blurb: '从六根空弦开始最稳。',
-    skipLessonIds: [],
-  },
-  elementary: {
-    label: '初级',
-    blurb: '空弦先算过了，从低把位的自然音继续。',
-    skipLessonIds: ['notes-open'],
-  },
-  intermediate: {
-    label: '中级',
-    blurb: '低把位自然音可以先跳过。',
-    skipLessonIds: ['notes-open', 'notes-nat-1-3'],
-  },
+  intro: { ...copy.levels.intro, skipLessonIds: [] },
+  elementary: { ...copy.levels.elementary, skipLessonIds: ['notes-open'] },
+  intermediate: { ...copy.levels.intermediate, skipLessonIds: ['notes-open', 'notes-nat-1-3'] },
   advanced: {
-    label: '熟练',
-    blurb: '直接进入升降号和高把位。',
+    ...copy.levels.advanced,
     skipLessonIds: ['notes-open', 'notes-nat-1-3', 'notes-fret5', 'notes-sharp-1-5'],
   },
 };

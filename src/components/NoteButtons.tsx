@@ -1,3 +1,4 @@
+import { copy } from '../copy';
 import { noteButtons } from '../model/notes';
 import type { AccidentalStyle, NoteFilter } from '../model/types';
 import { cx } from '../lib/cx';
@@ -19,7 +20,7 @@ export function NoteButtons({
 }) {
   const buttons = noteButtons(filter, accidental);
   return (
-    <div className={cx('note-grid', filter === 'naturals' && 'is-naturals')} role="group" aria-label="音名">
+    <div className={cx('note-grid', filter === 'naturals' && 'is-naturals')} role="group" aria-label={copy.modes.notes}>
       {buttons.map((button) => {
         const isAnswer = disabled && answer === button.pc;
         const isPicked = disabled && picked === button.pc;

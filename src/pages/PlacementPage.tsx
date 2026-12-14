@@ -4,6 +4,7 @@ import { playMidi } from '../audio/synth';
 import { findMissLabel, NoteRound, type RoundFeedback } from '../components/NoteRound';
 import { QuizHeader } from '../components/QuizHeader';
 import { Shell } from '../components/Shell';
+import { copy } from '../copy';
 import { midiAt, type FretPosition } from '../model/fretboard';
 import { spell } from '../model/notes';
 import { PLACEMENT_LEVELS, PLACEMENT_QUESTION_COUNT, PLACEMENT_SCOPE, levelFromAccuracy } from '../model/placement';
@@ -65,7 +66,7 @@ export function PlacementPage() {
     setTotal(nextTotal);
     setFeedback({
       correct,
-      banner: correct ? `答对了 · ${name}` : `是 ${name}`,
+      banner: correct ? copy.quiz.yes(name) : copy.quiz.its(name),
       detail: findMissLabel(question, data.settings),
       pickedPc: pitchClass,
     });
@@ -84,7 +85,7 @@ export function PlacementPage() {
     setTotal(nextTotal);
     setFeedback({
       correct,
-      banner: correct ? `点中了 ${name}` : `还不是 ${name}`,
+      banner: correct ? copy.quiz.found(name) : copy.quiz.notThat(name),
       detail: findMissLabel(question, data.settings),
       tapped: position,
     });
@@ -95,17 +96,17 @@ export function PlacementPage() {
     return (
       <Shell>
         <Link className="back-link" to="/">
-          ‹ 今日
+          {`‹ ${copy.placement.back}`}
         </Link>
         <header className="top">
           <div>
-            <p className="eyebrow">大约两分钟</p>
-            <h1>摸底</h1>
+            <p className="eyebrow">{copy.placement.eyebrow}</p>
+            <h1>{copy.placement.title}</h1>
           </div>
         </header>
         <section className="card hero-card">
-          <p>十二道题，范围是六根弦的 0 到 5 品。奇数题说音名，偶数题在指板上找。</p>
-          <p>做完会估一个起点。已经很熟的课会标成跳过，你随时还能再打开。</p>
+          <p>{copy.placement.body1}</p>
+          <p>{copy.placement.body2}</p>
           <button
             type="button"
             className="btn btn-primary"
@@ -114,7 +115,7 @@ export function PlacementPage() {
               setPhase('quiz');
             }}
           >
-            开始
+            {copy.placement.start}
           </button>
         </section>
       </Shell>
@@ -130,7 +131,7 @@ export function PlacementPage() {
       <Shell>
         <header className="top">
           <div>
-            <p className="eyebrow">摸底完成</p>
+            <p className="eyebrow">{copy.placement.doneEyebrow}</p>
             <h1>{meta.label}</h1>
           </div>
         </header>
@@ -140,14 +141,14 @@ export function PlacementPage() {
         <section className="card">
           <p>{meta.blurb}</p>
           <p>
-            {correctCount}/{total} 题答对。
-            {skipped.length > 0 ? `先跳过：${skipped.join('、')}。` : '建议从空弦开始。'}
+            {copy.placement.score(correctCount, total)}{' '}
+            {skipped.length > 0 ? copy.placement.skipped(skipped.join(', ')) : copy.placement.startOpen}
           </p>
           <Link className="btn btn-primary" to="/quiz/notes/today">
-            去做今日练习
+            {copy.placement.today}
           </Link>
           <Link className="btn btn-text" to="/skills/notes">
-            看看音名课程
+            {copy.placement.lessons}
           </Link>
         </section>
       </Shell>
@@ -159,8 +160,8 @@ export function PlacementPage() {
   return (
     <Shell className="quiz-screen">
       <QuizHeader
-        eyebrow="摸底"
-        title={question.mode === 'name' ? '说出音名' : '找出音符'}
+        eyebrow={copy.placement.title}
+        title={question.mode === 'name' ? copy.modes.name : copy.modes.find}
         progress={index / questions.length}
         meta={`${correctCount}/${total} · ${index + 1}/${questions.length}`}
         sound={data.settings.sound}

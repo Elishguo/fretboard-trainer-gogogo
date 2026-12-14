@@ -4,6 +4,7 @@ import { playMidi } from '../audio/synth';
 import { Fretboard } from '../components/Fretboard';
 import { QuizHeader } from '../components/QuizHeader';
 import { Shell } from '../components/Shell';
+import { copy } from '../copy';
 import { getSkill, scopeForLesson, type Lesson } from '../model/catalog';
 import { useOrientation } from '../hooks/useOrientation';
 import {
@@ -36,7 +37,7 @@ export function HarmonySession({
   const orientation = useOrientation();
   const replayPath = `${location.pathname}${location.search}`;
   const skillInfo = getSkill(skill);
-  const title = lesson?.title ?? skillInfo?.title ?? '练习';
+  const title = lesson?.title ?? skillInfo?.title ?? copy.skillDetail.free;
   const [queue] = useState<HarmonyQuestion[]>(() => buildQueue(data, skill, lesson, review));
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
@@ -116,10 +117,10 @@ export function HarmonySession({
       />
       {!question ? (
         <div className="card empty-card">
-          <h2>这个范围排不开</h2>
-          <p>音程、音阶和和弦需要能看见足够多的音。把品丝放到 0–12 品再试。</p>
+          <h2>{copy.quiz.harmonyEmptyTitle}</h2>
+          <p>{copy.quiz.harmonyEmptyBody}</p>
           <button type="button" className="btn btn-primary" onClick={() => navigate('/settings')}>
-            去设置
+            {copy.quiz.openSettings}
           </button>
         </div>
       ) : (
@@ -140,7 +141,7 @@ export function HarmonySession({
             </div>
             {picked ? (
               <div className={picked === question.answerId ? 'banner is-good' : 'banner is-bad'} role="status">
-                <strong>{picked === question.answerId ? '答对了' : '再看一眼'}</strong>
+                <strong>{picked === question.answerId ? copy.quiz.right : copy.quiz.lookAgain}</strong>
                 <span>{question.options.find((option) => option.id === question.answerId)?.label}</span>
               </div>
             ) : null}

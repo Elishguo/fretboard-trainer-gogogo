@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Shell } from '../components/Shell';
+import { copy } from '../copy';
 import { SKILLS } from '../model/catalog';
 import { neckStats, skillLessonProgress } from '../model/progress';
 import { useApp } from '../state/AppState';
@@ -11,15 +12,18 @@ export function SkillsPage() {
     <Shell tab>
       <header className="top">
         <div>
-          <p className="eyebrow">五门技能</p>
-          <h1>想练哪一块</h1>
+          <p className="eyebrow">{copy.skillsPage.eyebrow}</p>
+          <h1>{copy.skillsPage.title}</h1>
         </div>
       </header>
       <div className="stack">
         {SKILLS.map((skill) => {
           const lessonProgress = skillLessonProgress(data, skill.id);
           const ratio = skill.id === 'notes' ? (neck.total === 0 ? 0 : neck.known / neck.total) : lessonProgress.total === 0 ? 0 : lessonProgress.done / lessonProgress.total;
-          const label = skill.id === 'notes' ? `已会 ${neck.known}/${neck.total}` : `${lessonProgress.done}/${lessonProgress.total} 课`;
+          const label =
+            skill.id === 'notes'
+              ? copy.skillsPage.known(neck.known, neck.total)
+              : copy.skillsPage.lessons(lessonProgress.done, lessonProgress.total);
           return (
             <Link key={skill.id} className="card skill-row" to={`/skills/${skill.id}`}>
               <SkillMark id={skill.id} />

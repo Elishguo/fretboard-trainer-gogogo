@@ -1,3 +1,4 @@
+import { copy, formatDuration } from '../copy';
 import { getLesson, lessonsFor, scopeForLesson, type Lesson } from './catalog';
 import {
   midiAt,
@@ -88,11 +89,7 @@ export function formatPercent(ratio: number): string {
   return `${Math.round(ratio * 100)}%`;
 }
 
-export function formatDuration(ms: number): string {
-  if (!Number.isFinite(ms) || ms <= 0) return '—';
-  const seconds = ms / 1000;
-  return seconds < 10 ? `${seconds.toFixed(1)} 秒` : `${Math.round(seconds)} 秒`;
-}
+export { formatDuration };
 
 export function weakestMisses(misses: readonly MissRecord[], limit = 3): MissRecord[] {
   return [...misses].sort((a, b) => b.misses - a.misses || a.label.localeCompare(b.label)).slice(0, limit);
@@ -196,11 +193,11 @@ export function notePrompt(
   foundCount = 0,
 ): { title: string; hint: string } {
   const name = spell(question.pitchClass, style);
-  if (question.mode === 'name') return { title: '这个音叫什么？', hint: '选出音名' };
-  if (question.mode === 'find') return { title: `找出 ${name}`, hint: '范围内点中任意一处即可' };
+  if (question.mode === 'name') return { title: copy.quiz.nameTitle, hint: copy.quiz.nameHint };
+  if (question.mode === 'find') return { title: copy.quiz.findTitle(name), hint: copy.quiz.findHint };
   return {
-    title: `点出全部的 ${name}`,
-    hint: `已找到 ${foundCount} / ${question.targets.length}`,
+    title: copy.quiz.everyTitle(name),
+    hint: copy.quiz.everyHint(foundCount, question.targets.length),
   };
 }
 
@@ -289,6 +286,10 @@ export function findIntervalTarget(
   return candidates[0] ?? null;
 }
 
+function inversionOptions(): { id: string; label: string }[] {
+  return copy.music.inversions.map((label, index) => ({ id: String(index), label }));
+}
+
 function subset<T extends { id: string }>(all: readonly T[], pool: readonly string[] | undefined): T[] {
   if (!pool || pool.length === 0) return [...all];
   const allowed = new Set(pool);
@@ -375,8 +376,8 @@ function buildInterval(lesson: Lesson | undefined, scope: BoardScope, rng: () =>
   if (!options.some((option) => option.id === interval.id)) return null;
   return {
     kind: 'interval',
-    prompt: '这两个音是什么音程？',
-    detail: '往上或往下都算同一个音程。',
+    prompt: copy.quiz.intervalPrompt,
+    detail: copy.quiz.intervalDetail,
     answerId: interval.id,
     options,
     marks: [
@@ -406,12 +407,12 @@ function buildSetQuestion(
   const rootPc = pitchClassAt(rootPos);
   const marks = marksForSet(scope, rootPc, quality.tones);
   if (distinctCount(marks) < minimumNotes) return null;
-  const noun = kind === 'scale' ? '音阶' : kind === 'arpeggio' ? '琶音' : '三和弦';
+  const noun = copy.quiz.noun[kind];
   const options = withDistractors(pool.length >= 2 ? pool : catalog, quality.id, rng, Math.min(4, Math.max(2, pool.length)));
   return {
     kind,
-    prompt: `根音 ${formatRoot(rootPc, style)}，这是哪种${noun}？`,
-    detail: kind === 'triad' ? '暖色圆点是根音，深色是其他和弦音。' : '暖色圆点是根音。',
+    prompt: copy.quiz.setPrompt(formatRoot(rootPc, style), noun),
+    detail: kind === 'triad' ? copy.quiz.triadDetail : copy.quiz.rootDetail,
     answerId: quality.id,
     options,
     marks,
@@ -440,14 +441,10 @@ function buildInversion(
   const bassName = spell(bass, style);
   return {
     kind: 'inversion',
-    prompt: `根音 ${formatRoot(rootPc, style)} 的${quality.label}，最低音是 ${bassName}。`,
-    detail: '转位先看最低音。蓝色圆点是最低音。具体指法图还没做。',
+    prompt: copy.quiz.inversionPrompt(formatRoot(rootPc, style), quality.label, bassName),
+    detail: copy.quiz.inversionDetail,
     answerId: String(inversion),
-    options: [
-      { id: '0', label: '原位' },
-      { id: '1', label: '第一转位' },
-      { id: '2', label: '第二转位' },
-    ],
+    options: inversionOptions(),
     marks,
     cardId: `inversion:${quality.id}:${rootPc}:${inversion}`,
     rootPc,
@@ -478,8 +475,8 @@ function questionFromCard(
       const pool = lesson?.pool ? subset(INTERVALS, lesson.pool) : INTERVALS;
       return {
         kind: 'interval',
-        prompt: '这两个音是什么音程？',
-        detail: '这是到期的复习。',
+        prompt: copy.quiz.intervalPrompt,
+        detail: copy.quiz.due,
         answerId: interval.id,
         options: withDistractors(pool.length >= 2 ? pool : INTERVALS, interval.id, rng, 4),
         marks: [
@@ -502,14 +499,10 @@ function questionFromCard(
     if (distinctCount(marks) < 3) return null;
     return {
       kind: 'inversion',
-      prompt: `根音 ${formatRoot(rootPc, style)} 的${quality.label}，最低音是 ${spell(bass, style)}。`,
-      detail: '这是到期的复习。',
+      prompt: copy.quiz.inversionPrompt(formatRoot(rootPc, style), quality.label, spell(bass, style)),
+      detail: copy.quiz.due,
       answerId: String(inversion),
-      options: [
-        { id: '0', label: '原位' },
-        { id: '1', label: '第一转位' },
-        { id: '2', label: '第二转位' },
-      ],
+      options: inversionOptions(),
       marks,
       cardId: card.id,
       rootPc: mod12(rootPc),
@@ -523,13 +516,13 @@ function questionFromCard(
   const marks = marksForSet(scope, rootPc, quality.tones);
   const minimum = kind === 'scale' ? 4 : 3;
   if (distinctCount(marks) < minimum) return null;
-  const noun = kind === 'scale' ? '音阶' : kind === 'arpeggio' ? '琶音' : '三和弦';
+  const noun = copy.quiz.noun[kind];
   const pool = lesson?.pool ? subset(catalog, lesson.pool) : catalog;
   const anchor = marks.find((mark) => mark.role === 'root') ?? marks[0];
   return {
     kind,
-    prompt: `根音 ${formatRoot(rootPc, style)}，这是哪种${noun}？`,
-    detail: '这是到期的复习。',
+    prompt: copy.quiz.setPrompt(formatRoot(rootPc, style), noun),
+    detail: copy.quiz.due,
     answerId: quality.id,
     options: withDistractors(pool, quality.id, rng, 4),
     marks,

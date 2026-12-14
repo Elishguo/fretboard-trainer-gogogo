@@ -4,6 +4,7 @@ import { playMidi } from '../audio/synth';
 import { findMissLabel, NoteRound, type RoundFeedback } from '../components/NoteRound';
 import { QuizHeader } from '../components/QuizHeader';
 import { Shell } from '../components/Shell';
+import { copy } from '../copy';
 import { scopeForLesson, type Lesson } from '../model/catalog';
 import { midiAt, positionId, samePosition, type FretPosition } from '../model/fretboard';
 import { spell } from '../model/notes';
@@ -135,7 +136,7 @@ export function NoteSession({
     setSummary((prev) => pushAnswer(prev, correct, elapsed, correct ? undefined : { key: positionId(question.position as FretPosition), label }));
     setFeedback({
       correct,
-      banner: correct ? `答对了 · ${name}` : `是 ${name}`,
+      banner: correct ? copy.quiz.yes(name) : copy.quiz.its(name),
       detail: label,
       pickedPc: pitchClass,
     });
@@ -153,8 +154,8 @@ export function NoteSession({
     setSummary((prev) => pushAnswer(prev, correct, elapsed, correct ? undefined : { key: `find:${question.pitchClass}`, label }));
     setFeedback({
       correct,
-      banner: correct ? `点中了 ${name}` : `还不是 ${name}`,
-      detail: correct ? label : `其中一处是 ${label}`,
+      banner: correct ? copy.quiz.found(name) : copy.quiz.notThat(name),
+      detail: correct ? label : copy.quiz.oneSpot(label),
       tapped: position,
     });
   };
@@ -182,8 +183,8 @@ export function NoteSession({
     setSummary((prev) => pushAnswer(prev, correct, elapsed, correct ? undefined : { key: `every:${question.pitchClass}`, label }));
     setFeedback({
       correct,
-      banner: correct ? `找全了 · ${name}` : `${name} 找全了`,
-      detail: correct ? '没有点错' : `错点了 ${wrongTapsRef.current} 次`,
+      banner: correct ? copy.quiz.allFound(name) : copy.quiz.allMarked(name),
+      detail: correct ? copy.quiz.noMisses : copy.quiz.wrongTaps(wrongTapsRef.current),
     });
   };
 
@@ -193,17 +194,19 @@ export function NoteSession({
     const name = spell(question.pitchClass, data.settings.accidental);
     const label = findMissLabel(question, data.settings);
     setSummary((prev) => pushAnswer(prev, false, elapsed, { key: `every:${question.pitchClass}`, label }));
-    setFeedback({ correct: false, banner: `先看 ${name}`, detail: label, revealAll: true });
+    setFeedback({ correct: false, banner: copy.quiz.reveal(name), detail: label, revealAll: true });
   };
 
   const progress = mode === 'speed' ? 1 - left / SPEED_MS : queue.length === 0 ? 0 : index / queue.length;
   const meta =
-    mode === 'speed' ? `${Math.ceil(left / 1000)} 秒` : `${Math.min(index + 1, Math.max(queue.length, 1))}/${Math.max(queue.length, 1)}`;
+    mode === 'speed'
+      ? copy.quiz.seconds(Math.ceil(left / 1000))
+      : `${Math.min(index + 1, Math.max(queue.length, 1))}/${Math.max(queue.length, 1)}`;
 
   return (
     <Shell className="quiz-screen">
       <QuizHeader
-        eyebrow={lesson ? modeTitle(mode) : '音名'}
+        eyebrow={lesson ? modeTitle(mode) : copy.modes.notes}
         title={title}
         progress={progress}
         meta={mode === 'speed' ? meta : `${summary.correct}/${summary.total} · ${meta}`}
@@ -213,10 +216,10 @@ export function NoteSession({
       />
       {empty ? (
         <div className="card empty-card">
-          <h2>这个范围里没有音</h2>
-          <p>到设置里打开更多弦，或把品丝范围放宽。只练自然音时，有的品位会是空的。</p>
+          <h2>{copy.quiz.emptyTitle}</h2>
+          <p>{copy.quiz.emptyBody}</p>
           <button type="button" className="btn btn-primary" onClick={() => navigate('/settings')}>
-            去设置
+            {copy.quiz.openSettings}
           </button>
         </div>
       ) : (
@@ -231,7 +234,7 @@ export function NoteSession({
           footer={
             question.mode === 'every' && !feedback ? (
               <button type="button" className="btn btn-text" onClick={giveUp}>
-                看剩余位置
+                {copy.quiz.showRest}
               </button>
             ) : null
           }
@@ -242,18 +245,7 @@ export function NoteSession({
 }
 
 function modeTitle(mode: 'name' | 'find' | 'every' | 'speed' | 'today'): string {
-  switch (mode) {
-    case 'name':
-      return '说出音名';
-    case 'find':
-      return '找出音符';
-    case 'every':
-      return '全部位置';
-    case 'speed':
-      return '速度挑战';
-    case 'today':
-      return '今日练习';
-  }
+  return copy.modes[mode];
 }
 
 function firstSpeedQuestion(mode: string, data: AppData, lesson?: Lesson): NoteQuestion | null {

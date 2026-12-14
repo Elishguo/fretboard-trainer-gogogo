@@ -4,9 +4,9 @@
 
 可以练五块：音名、音程、三和弦、音阶、琶音。音名有四种问法：说出音名、找出音符、把一个音的全部位置点出来、60 秒速度挑战。还有一个大约两分钟的摸底，一张会发光的进度指板，以及答错之后会再出现的复习。
 
-界面是简体中文，音名用 C、D、F# 这样的字母。
+界面是英文，音名用 C、D、F# 这样的字母。配色说明在 `docs/DESIGN.md`。
 
-This is a local-only guitar fretboard trainer (Simplified Chinese UI, letter note names). Vite + React + TypeScript PWA. No backend. See `docs/PRODUCT.md` for the full spec and `AGENTS.md` if you are continuing the code.
+This is a local-only guitar fretboard trainer. The app UI is English; note names stay letters (C, F#). Vite + React + TypeScript PWA. No backend. See `docs/PRODUCT.md` for the spec, `docs/DESIGN.md` for the palette, and `AGENTS.md` if you are continuing the code.
 
 ## 在电脑上跑
 

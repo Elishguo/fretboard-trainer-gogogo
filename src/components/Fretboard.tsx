@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { copy } from '../copy';
 import { STANDARD_OPEN_PC, STRING_LABELS, pitchClassAt, type BoardScope, type FretPosition } from '../model/fretboard';
 import { spell } from '../model/notes';
 import type { AccidentalStyle } from '../model/types';
@@ -58,17 +59,18 @@ export function Fretboard({
       height={geometry.viewH}
       viewBox={`0 0 ${geometry.viewW} ${geometry.viewH}`}
       role="img"
-      aria-label="吉他指板"
+      aria-label={copy.fretboard}
     >
       <defs>
-        <linearGradient id={`${rawId}-wood`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#F4D7AE" />
-          <stop offset="42%" stopColor="#E4B57C" />
-          <stop offset="100%" stopColor="#C8884C" />
+        <linearGradient id={`${rawId}-wood`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="var(--wood-light)" />
+          <stop offset="38%" stopColor="var(--wood-mid)" />
+          <stop offset="72%" stopColor="var(--wood-light)" />
+          <stop offset="100%" stopColor="var(--wood-deep)" />
         </linearGradient>
-        <pattern id={`${rawId}-grain`} width="18" height="90" patternUnits="userSpaceOnUse">
-          <path d="M2 0 C6 20 1 40 4 90" stroke="#8d5a32" strokeOpacity="0.18" fill="none" />
-          <path d="M12 0 C9 24 14 48 11 90" stroke="#f3ddb8" strokeOpacity="0.2" fill="none" />
+        <pattern id={`${rawId}-grain`} width="22" height="140" patternUnits="userSpaceOnUse">
+          <path d="M3 0 C8 30 1 70 6 140" stroke="var(--wood-grain)" strokeOpacity="0.45" fill="none" />
+          <path d="M14 0 C11 40 18 80 12 140" stroke="var(--wood-sheen)" strokeOpacity="0.28" fill="none" />
         </pattern>
         <filter id={`${rawId}-glow`} x="-60%" y="-60%" width="220%" height="220%">
           <feGaussianBlur stdDeviation="3.2" result="blur" />
@@ -95,7 +97,10 @@ export function Fretboard({
         fill={`url(#${rawId}-grain)`}
       />
       {geometry.inlays.map((inlay, index) => (
-        <circle key={`inlay-${index}`} cx={inlay.x} cy={inlay.y} r={7} className="inlay" />
+        <g key={`inlay-${index}`}>
+          <circle cx={inlay.x} cy={inlay.y} r={7} className="inlay" />
+          <circle cx={inlay.x - 1.6} cy={inlay.y - 1.6} r={2.2} className="inlay-shine" />
+        </g>
       ))}
       {geometry.lines
         .filter((line) => line.kind !== 'string')
@@ -137,10 +142,9 @@ export function Fretboard({
       {geometry.points.map((point) => {
         const id = `${point.stringIndex}:${point.fret}`;
         const note = spell(pitchClassAt(point), accidental);
-        const place = point.fret === 0 ? '空弦' : `${point.fret}品`;
-        const label = announceNotes
-          ? `${STRING_LABELS[point.stringIndex]} ${place} ${note}`
-          : `${STRING_LABELS[point.stringIndex]} ${place}`;
+        const place = point.fret === 0 ? copy.open : copy.fret(point.fret);
+        const stringName = `${STRING_LABELS[point.stringIndex]} string`;
+        const label = announceNotes ? `${stringName}, ${place}, ${note}` : `${stringName}, ${place}`;
         return (
           <rect
             key={id}

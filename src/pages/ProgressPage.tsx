@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Fretboard } from '../components/Fretboard';
 import { Shell } from '../components/Shell';
+import { copy } from '../copy';
 import { SKILLS } from '../model/catalog';
 import { neckScope } from '../model/catalog';
 import { describePosition, pitchClassAt, positionId, positionsInScope, type FretPosition } from '../model/fretboard';
@@ -12,11 +13,7 @@ import type { Mastery } from '../model/types';
 import { useOrientation } from '../hooks/useOrientation';
 import { useApp } from '../state/AppState';
 
-const MASTERY_LABEL: Record<Mastery, string> = {
-  known: '已会',
-  learning: '学习中',
-  unknown: '还没练',
-};
+const MASTERY_LABEL: Record<Mastery, string> = copy.progress.mastery;
 
 export function ProgressPage() {
   const { data, now } = useApp();
@@ -40,19 +37,17 @@ export function ProgressPage() {
     <Shell tab>
       <header className="top">
         <div>
-          <p className="eyebrow">指板上的光</p>
-          <h1>
-            已会 {stats.known}/{stats.total} 个音
-          </h1>
+          <p className="eyebrow">{copy.progress.eyebrow}</p>
+          <h1>{copy.progress.known(stats.known, stats.total)}</h1>
         </div>
       </header>
       <p className="lead">
-        绿色是已经会的位置，琥珀色还在学。当前范围 {data.settings.enabledStrings.length} 弦 · {data.settings.minFret}–{data.settings.maxFret} 品。
+        {copy.progress.lead(data.settings.enabledStrings.length, data.settings.minFret, data.settings.maxFret)}
       </p>
-      <div className="bar fat" aria-label={`已会 ${Math.round(ratio * 100)}%`}>
+      <div className="bar fat" aria-label={copy.progress.bar(Math.round(ratio * 100))}>
         <span style={{ width: `${Math.round(ratio * 100)}%` }} />
       </div>
-      <p className="muted count-line">学习中 {stats.learning} · 还没练 {stats.unknown}</p>
+      <p className="muted count-line">{copy.progress.counts(stats.learning, stats.unknown)}</p>
 
       <div className="fret-scroll heat">
         <Fretboard
@@ -67,9 +62,9 @@ export function ProgressPage() {
         />
       </div>
       <div className="legend">
-        <span><i className="dot known" /> 已会</span>
-        <span><i className="dot learning" /> 学习中</span>
-        <span><i className="dot unknown" /> 还没练</span>
+        <span><i className="dot known" /> {copy.progress.legendKnown}</span>
+        <span><i className="dot learning" /> {copy.progress.legendLearning}</span>
+        <span><i className="dot unknown" /> {copy.progress.legendNew}</span>
       </div>
       {selected ? (
         <p className="chip">
@@ -78,15 +73,16 @@ export function ProgressPage() {
           {MASTERY_LABEL[selectedStat?.mastery ?? 'unknown']}
         </p>
       ) : (
-        <p className="muted center">点一个品位，可以看它现在算不算会。</p>
+        <p className="muted center">{copy.progress.tap}</p>
       )}
 
-      <h2 className="section-title">各项技能</h2>
+      <h2 className="section-title">{copy.progress.skills}</h2>
       <div className="stack">
         {SKILLS.map((skill) => {
           const lessons = skillLessonProgress(data, skill.id);
           const skillRatio = skill.id === 'notes' ? ratio : lessons.total === 0 ? 0 : lessons.done / lessons.total;
-          const label = skill.id === 'notes' ? `${stats.known}/${stats.total}` : `${lessons.done}/${lessons.total} 课`;
+          const label =
+            skill.id === 'notes' ? `${stats.known}/${stats.total}` : copy.skillsPage.lessons(lessons.done, lessons.total);
           return (
             <Link key={skill.id} className="card skill-progress" to={`/skills/${skill.id}`}>
               <div className="row-between">
@@ -103,8 +99,8 @@ export function ProgressPage() {
 
       <section className="card">
         <div className="row-between">
-          <h2>连续 {data.streak.current} 天</h2>
-          <span className="muted">最长 {data.streak.best}</span>
+          <h2>{copy.progress.streak(data.streak.current)}</h2>
+          <span className="muted">{copy.progress.best(data.streak.best)}</span>
         </div>
         <div className="week">
           {week.map((day) => (
@@ -120,16 +116,16 @@ export function ProgressPage() {
 
       <section className="card">
         <div className="row-between">
-          <h2>复习盒</h2>
-          <span className="muted">{due} 张到期</span>
+          <h2>{copy.progress.boxes}</h2>
+          <span className="muted">{copy.progress.due(due)}</span>
         </div>
-        <p className="muted">答错回到第 1 盒。同一天里答对只升级一次，连续四天答对才会变成已会。</p>
+        <p className="muted">{copy.progress.explain}</p>
         <div className="box-row">
           {boxes.map((box) => (
             <div key={box.box}>
               <strong>{box.count}</strong>
-              <span>第 {box.box} 盒</span>
-              <em>{box.due > 0 ? `${box.due} 到期` : ' '}</em>
+              <span>{copy.progress.box(box.box)}</span>
+              <em>{box.due > 0 ? copy.progress.due(box.due) : ' '}</em>
             </div>
           ))}
         </div>

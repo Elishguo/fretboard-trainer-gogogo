@@ -2,7 +2,7 @@
 
 Read `docs/PRODUCT.md` before changing behavior. It is the product spec. This file is how to work in the repo.
 
-The UI copy is Simplified Chinese. Note names stay Latin letters (`C`, `F#`, `Bb`). Do not add a backend, accounts, or a new state library.
+The UI copy is English. All of it lives in `src/copy.ts`. Note names stay Latin letters (`C`, `F#`, `Bb`). Colors are CSS variables in `src/styles/global.css`; the palette is written down in `docs/DESIGN.md`. Do not add a backend, accounts, or a new state library.
 
 ## Commands
 
@@ -19,6 +19,7 @@ Node 22 or newer. `npm test` must pass before you finish. `npm run build` must p
 ## Layout
 
 ```
+src/copy.ts      English UI strings
 src/model/        pure TypeScript. No React, no localStorage, no AudioContext.
 src/model/*.test.ts
 src/components/   fretboard SVG and shared chrome
@@ -57,7 +58,7 @@ During a quiz, nut labels are string numbers `6…1` so the open-string answer i
 
 `localStorage` key `fretboard-trainer-gogogo:v1` holds `{ version: 1, data }`. Read and write it only through `src/storage/persist.ts`. If you change the shape, bump the version and migrate old envelopes in `loadAppData`. Corrupt data must fall back, not throw.
 
-A miss always drops a Leitner card to box 1. A correct answer promotes at most once per local day. Four spaced correct days move a fret position from new to box 5, which is `known` (已会). Anything reviewed but not yet box 5 is `learning` (学习中). Harmony cards use the same boxes but do not paint fret cells green.
+A miss always drops a Leitner card to box 1. A correct answer promotes at most once per local day. Four spaced correct days move a fret position from new to box 5, which is `known`. Anything reviewed but not yet box 5 is `learning`. Harmony cards use the same boxes but do not paint fret cells green.
 
 A lesson is `done` at 80% or better on a finished session started from that lesson. Quitting with zero answers does not record an attempt. Placement can mark early note lessons `skipped` without an attempt. A later real attempt clears `skipped`.
 

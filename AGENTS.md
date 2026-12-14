@@ -11,6 +11,7 @@ npm install
 npm run dev        # Vite, http://127.0.0.1:5173
 npm test           # Vitest, pure modules only
 npm run build      # tsc --noEmit && vite build -> dist/
+npm run build:single  # one file:// HTML -> dist-single/fretboard-trainer.html (no service worker)
 npm run preview
 ```
 

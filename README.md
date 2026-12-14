@@ -8,6 +8,8 @@
 
 This is a local-only guitar fretboard trainer. The app UI is English; note names stay letters (C, F#). Vite + React + TypeScript PWA. No backend. See `docs/PRODUCT.md` for the spec, `docs/DESIGN.md` for the palette, and `AGENTS.md` if you are continuing the code.
 
+`npm run build:single` writes `dist-single/fretboard-trainer.html`. Open that file directly in Safari or Chrome (`file://`). It inlines JS, CSS, and icons, and does not register a service worker. `npm run build` is unchanged and is what GitHub Pages uses.
+
 ## 在电脑上跑
 
 需要 Node.js 22 或更新。
@@ -21,9 +23,12 @@ npm run dev
 
 ```bash
 npm test          # 音乐和进度的单元测试
-npm run build     # 类型检查，并生成 dist/
-npm run preview   # 预览构建结果
+npm run build     # 类型检查，并生成 dist/（给 GitHub Pages）
+npm run build:single  # 一个 HTML 文件，双击即可用，不需要服务器
+npm run preview   # 预览普通构建结果
 ```
+
+`npm run build:single` 生成 `dist-single/fretboard-trainer.html`。用 Safari 或 Chrome 直接打开这个文件即可（地址是 `file://`）。这个构建关掉了 PWA 的 service worker，脚本和样式都写在同一个文件里。普通的 `npm run build` 不变。
 
 手机上看布局时，把窗口收成大约 390×844。练习页在比较矮的横屏里会把指板放在左边、按钮放在右边。
 

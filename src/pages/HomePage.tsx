@@ -36,7 +36,7 @@ export function HomePage() {
         <ThemePicker compact />
       </section>
 
-      <section className="card hero-card">
+      <section className="card hero-card is-start">
         <p className="eyebrow">{copy.learn.kicker}</p>
         <h2>{copy.learn.title}</h2>
         <p>{copy.learn.homeBlurb}</p>

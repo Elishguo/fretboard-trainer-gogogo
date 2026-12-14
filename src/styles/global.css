@@ -17,6 +17,12 @@
   --peach-deep: #c48974;
   --mint: #cfe6d8;
   --mint-ink: #1f5c43;
+  /* Start-here card only. Softer than the secondary-button mint. */
+  --macaron-mint: #e3f3ea;
+  --macaron-mint-soft: #f2faf5;
+  --macaron-mint-line: #bfe0cd;
+  --macaron-mint-btn: #cdebdb;
+  --macaron-mint-ink: #2f5e47;
   --butter: #f6e7b8;
   --butter-ink: #7a5e28;
   --lavender: #ddd6f1;
@@ -145,6 +151,13 @@ ul { margin: 0; padding: 0; list-style: none; }
   background: linear-gradient(165deg, #fffdfb 0%, var(--peach) 140%);
   border-color: rgba(196, 137, 116, 0.28);
 }
+.hero-card.is-start {
+  background: linear-gradient(165deg, var(--macaron-mint) 0%, var(--macaron-mint-soft) 100%);
+  border-color: var(--macaron-mint-line);
+}
+.hero-card.is-start .eyebrow { color: var(--macaron-mint-ink); }
+.hero-card.is-start .btn-primary { background: var(--macaron-mint-btn); color: var(--macaron-mint-ink); }
+.hero-card.is-start .btn-primary:active { background: var(--macaron-mint-line); color: var(--macaron-mint-ink); }
 .card .btn { margin-top: 14px; }
 
 .btn {

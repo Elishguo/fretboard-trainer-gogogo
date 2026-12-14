@@ -17,6 +17,7 @@ import {
   missedSpots,
   nextLetter,
   setAccidentals,
+  type BeginnerProgress,
 } from '../model/learn';
 import { spell } from '../model/notes';
 import { accuracyOf, gradeFretTap, gradePitchClass, type NoteQuestion } from '../model/quiz';
@@ -24,8 +25,32 @@ import type { PositionReview } from '../model/progress';
 import { scopeForLesson } from '../model/catalog';
 import { useApp } from '../state/AppState';
 
+let lastOpeningSound = 0;
+
+function openLearn(beginner: BeginnerProgress, scope: ReturnType<typeof scopeForLesson>): Phase {
+  const order = lettersInRange(letterOrder(beginner.accidentals), scope);
+  if (order.length === 0) return { kind: 'empty' };
+  const pc = nextLetter(beginner, order);
+  if (pc === null) {
+    const withSharps = lettersInRange(letterOrder(true), scope);
+    if (!beginner.accidentals && withSharps.some((letter) => !beginner.completed.includes(letter))) {
+      return { kind: 'offer' };
+    }
+    const studied = beginner.completed.filter((item) => positionsForPitchClass(item, scope).length > 0);
+    return {
+      kind: 'shuffle',
+      questions: buildShuffleQuestions(scope, studied.length > 0 ? studied : order, Math.random, 10),
+      index: 0,
+      feedback: null,
+      correct: 0,
+      total: 0,
+    };
+  }
+  return { kind: 'demo', pc, index: 0 };
+}
+
 type Phase =
-  | { kind: 'intro' }
+  | { kind: 'empty' }
   | { kind: 'demo'; pc: number; index: number }
   | { kind: 'try'; pc: number; found: FretPosition[]; wrong: FretPosition | null; feedback: RoundFeedback | null }
   | { kind: 'offer' }
@@ -41,12 +66,24 @@ export function LearnSession() {
     [data.settings],
   );
   const order = lettersInRange(letterOrder(data.beginner.accidentals), scope);
-  const [phase, setPhase] = useState<Phase>({ kind: 'intro' });
+  const [phase, setPhase] = useState<Phase>(() => openLearn(data.beginner, scope));
 
   useEffect(() => {
     if (phase.kind !== 'result' || data.beginner.shuffleDone) return;
     saveBeginner({ ...data.beginner, shuffleDone: true });
   }, [phase, data.beginner, saveBeginner]);
+
+  useEffect(() => {
+    if (phase.kind !== 'demo' || phase.index !== 0) return;
+    const spots = positionsForPitchClass(phase.pc, scope);
+    preloadMidis(spots.map((spot) => midiAt(spot)));
+    const spot = spots[0];
+    if (!data.settings.sound || !spot) return;
+    const now = performance.now();
+    if (now - lastOpeningSound < 800) return;
+    lastOpeningSound = now;
+    playMidi(midiAt(spot));
+  }, []);
 
   const close = () => navigate('/skills/notes');
 
@@ -55,19 +92,6 @@ export function LearnSession() {
     preloadMidis(spots.map((spot) => midiAt(spot)));
     setPhase({ kind: 'demo', pc, index: 0 });
     if (data.settings.sound && spots[0]) playMidi(midiAt(spots[0]));
-  };
-
-  const startPass = () => {
-    const pc = nextLetter(data.beginner, order);
-    if (pc === null) {
-      if (!data.beginner.accidentals && lettersInRange(letterOrder(true), scope).some((letter) => !data.beginner.completed.includes(letter))) {
-        setPhase({ kind: 'offer' });
-        return;
-      }
-      startShuffle();
-      return;
-    }
-    beginLetter(pc);
   };
 
   const startShuffle = () => {
@@ -93,35 +117,12 @@ export function LearnSession() {
         onClose={close}
         onToggleSound={() => patchSettings({ sound: !data.settings.sound })}
       />
-      {order.length === 0 ? (
+      {phase.kind === 'empty' || order.length === 0 ? (
         <div className="card empty-card">
           <h2>{copy.learn.empty}</h2>
           <Link className="btn btn-primary" to="/settings">
             {copy.quiz.openSettings}
           </Link>
-        </div>
-      ) : null}
-      {order.length > 0 && phase.kind === 'intro' ? (
-        <div className="card hero-card">
-          <p className="eyebrow">{copy.learn.kicker}</p>
-          <h2>{copy.learn.title}</h2>
-          <p>{copy.learn.blurb}</p>
-          <p>{copy.learn.range(data.settings.minFret, data.settings.maxFret)}</p>
-          <p>{copy.learn.letters(order.filter((pc) => data.beginner.completed.includes(pc)).length, order.length)}</p>
-          <label className="toggle-row">
-            <span>
-              <strong>{copy.learn.accidentals}</strong>
-              <small>{copy.learn.accidentalsDetail}</small>
-            </span>
-            <input
-              type="checkbox"
-              checked={data.beginner.accidentals}
-              onChange={(event) => saveBeginner(setAccidentals(data.beginner, event.target.checked))}
-            />
-          </label>
-          <button type="button" className="btn btn-primary" onClick={startPass}>
-            {data.beginner.completed.length > 0 ? copy.learn.continue : copy.learn.start}
-          </button>
         </div>
       ) : null}
       {phase.kind === 'demo' ? (
@@ -131,6 +132,8 @@ export function LearnSession() {
           scope={scope}
           settings={data.settings}
           orientation={orientation}
+          accidentals={data.beginner.accidentals}
+          onAccidentals={(on) => saveBeginner(setAccidentals(data.beginner, on))}
           onReplay={() => {
             const spots = positionsForPitchClass(phase.pc, scope);
             const spot = spots[phase.index];
@@ -289,6 +292,8 @@ function DemoStep({
   scope,
   settings,
   orientation,
+  accidentals,
+  onAccidentals,
   onReplay,
   onNext,
   onSkip,
@@ -298,6 +303,8 @@ function DemoStep({
   scope: ReturnType<typeof scopeForLesson>;
   settings: ReturnType<typeof useApp>['data']['settings'];
   orientation: ReturnType<typeof useOrientation>;
+  accidentals: boolean;
+  onAccidentals: (on: boolean) => void;
   onReplay: () => void;
   onNext: () => void;
   onSkip: () => void;
@@ -323,6 +330,13 @@ function DemoStep({
         />
       </div>
       <div className="quiz-dock">
+        <div className="learn-tools">
+          <label>
+            <input type="checkbox" checked={accidentals} onChange={(event) => onAccidentals(event.target.checked)} />
+            <span>{copy.learn.sharps}</span>
+          </label>
+          <Link to="/settings">{copy.learn.frets(settings.minFret, settings.maxFret)}</Link>
+        </div>
         <div className="prompt">
           <h2>{copy.learn.demoTitle(name)}</h2>
           <p>
@@ -467,7 +481,7 @@ function ShuffleStep({
 }
 
 function progressOf(phase: Phase, letterCount: number, done: number): number {
-  if (phase.kind === 'intro') return letterCount === 0 ? 0 : done / letterCount;
+  if (phase.kind === 'empty') return 0;
   if (phase.kind === 'shuffle') return phase.questions.length === 0 ? 1 : phase.index / phase.questions.length;
   if (phase.kind === 'result') return 1;
   return letterCount === 0 ? 0 : done / letterCount;

@@ -91,6 +91,8 @@ export const copy = {
     range: (min: number, max: number) => `Uses frets ${min}–${max} from Settings.`,
     accidentals: 'Include sharps and flats',
     accidentalsDetail: 'Off for the first pass: C D E F G A B. Turn on for C# D# F# G# A#.',
+    sharps: 'Sharps and flats',
+    frets: (min: number, max: number) => `Frets ${min}–${max}`,
     demoTitle: (name: string) => `This is ${name}`,
     demoCount: (index: number, total: number) => `Spot ${index} of ${total}`,
     replay: 'Replay',

@@ -18,9 +18,9 @@ Airy cream page, a small macaron set, and a rosewood fingerboard. Text is warm g
 | `--line` | `#e8e1d8` | Hairline borders |
 | `--peach` / `--peach-ink` | `#f6d4c6` / `#6d4336` | Primary buttons, Notes |
 | `--mint` / `--mint-ink` | `#cfe6d8` / `#1f5c43` | Secondary buttons, Intervals, practiced days |
-| `--macaron-mint` / `--macaron-mint-soft` | `#e3f3ea` / `#f2faf5` | Today’s “Start here” card gradient |
-| `--macaron-mint-line` | `#bfe0cd` | Border of that card |
-| `--macaron-mint-btn` / `--macaron-mint-ink` | `#cdebdb` / `#2f5e47` | Button fill and label on that card |
+| `--macaron-yellow` / `--macaron-yellow-soft` | `#fff6d6` / `#fffbea` | Today’s “Start here” card gradient |
+| `--macaron-yellow-line` | `#f1de9c` | Border of that card |
+| `--macaron-yellow-btn` / `--macaron-yellow-ink` | `#fbe7a6` / `#6b5212` | Button fill and label on that card |
 | `--butter` / `--butter-ink` | `#f6e7b8` / `#7a5e28` | Triads, “learning” on the heatmap |
 | `--lavender` / `--lavender-ink` | `#ddd6f1` / `#5e5078` | Scales, bass-note dots |
 | `--blue` / `--blue-ink` | `#d5e3f4` / `#3e5e80` | Arpeggios, other chord tones |

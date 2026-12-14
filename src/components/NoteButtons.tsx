@@ -30,6 +30,10 @@ export function NoteButtons({
             type="button"
             className={cx('note-key', isAnswer && 'is-right', isPicked && !isAnswer && 'is-wrong')}
             disabled={disabled}
+            onMouseDown={(event) => event.preventDefault()}
+            onPointerUp={(event) => {
+              if (event.pointerType !== 'mouse') event.currentTarget.blur();
+            }}
             onClick={() => onPick(button.pc)}
           >
             {button.label}

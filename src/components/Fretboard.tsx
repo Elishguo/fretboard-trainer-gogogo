@@ -164,6 +164,14 @@ export function Fretboard({
             tabIndex={onTap && !point.disabled ? 0 : undefined}
             aria-label={label}
             aria-disabled={point.disabled || undefined}
+            onMouseDown={(event) => {
+              // A tap should not focus the cell. That focus ring is the blue square.
+              // Keyboard tab still focuses it, and :focus-visible draws the pastel ring.
+              event.preventDefault();
+            }}
+            onPointerUp={(event) => {
+              if (event.pointerType !== 'mouse') event.currentTarget.blur();
+            }}
             onClick={() => {
               if (!point.disabled) onTap?.({ stringIndex: point.stringIndex, fret: point.fret });
             }}

@@ -37,7 +37,9 @@ Skill marks use peach, mint, butter, lavender, and powder blue in that order: No
 
 Corners are `--radius` (22px) on cards and `--radius-sm` (14px) on buttons. Shadows are `--shadow`, a soft warm gray.
 
-The page chrome stays this palette. The fingerboard has its own theme, chosen in Settings and saved as `settings.fretboardTheme` (`dark` by default). Tokens are set on `.fret-svg[data-theme]` and `.fret-scroll[data-theme]` in `src/styles/global.css`. Marker fills (`--fb-known`, `--fb-learn`, `--fb-wrong`, and the root / chord-tone dots) are part of the theme so they stay readable on each board.
+The page chrome stays this palette. The fingerboard has its own theme, chosen on Today and in Settings and saved as `settings.fretboardTheme` (`dark` by default). Tokens are set on `.fret-svg[data-theme]` and `.fret-scroll[data-theme]` in `src/styles/global.css`. Marker fills (`--fb-known`, `--fb-learn`, `--fb-wrong`, and the root / chord-tone dots) are part of the theme so they stay readable on each board.
+
+Clicks do not leave a focus ring. `:focus` is `outline: none` everywhere, including fret cells, and `-webkit-tap-highlight-color` is transparent. Keyboard `:focus-visible` uses a 2px `--peach-deep` ring, never the browser blue.
 
 | Theme | Board | Markers |
 | --- | --- | --- |

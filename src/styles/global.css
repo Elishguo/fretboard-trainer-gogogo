@@ -71,6 +71,13 @@ body {
 }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
+button,
+a,
+input,
+[role='button'],
+.fret-hit {
+  -webkit-tap-highlight-color: transparent;
+}
 a { color: inherit; }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: 30px; line-height: 1.15; letter-spacing: -0.03em; }
@@ -415,8 +422,18 @@ ul { margin: 0; padding: 0; list-style: none; }
 .option.is-wrong { background: var(--bad); color: var(--bad-ink); border-color: transparent; }
 
 .fret-svg { width: 100%; height: auto; display: block; }
-.fret-hit { fill: transparent; cursor: pointer; }
+.fret-hit {
+  fill: transparent;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
 .fret-hit.is-disabled { pointer-events: none; }
+.fret-hit:focus { outline: none; }
+.fret-hit:focus-visible {
+  outline: 2px solid var(--peach-deep);
+  outline-offset: 2px;
+}
 .grain-line { stroke: var(--fb-grain, var(--wood-grain)); stroke-opacity: var(--fb-grain-opacity, 0.45); }
 .grain-sheen { stroke: var(--fb-sheen, var(--wood-sheen)); stroke-opacity: var(--fb-sheen-opacity, 0.28); }
 .fret-svg[data-theme='minimal'] .grain-layer,
@@ -560,7 +577,13 @@ ul { margin: 0; padding: 0; list-style: none; }
 .tuning-now { font-weight: 800; color: var(--ink); letter-spacing: 0.04em; }
 .tuning-later { display: flex; gap: 8px; margin-top: 10px; }
 .tuning-later span { background: var(--lavender); color: var(--lavender-ink); border-radius: 999px; padding: 6px 10px; font-size: 13px; }
+.home-look { padding-bottom: 14px; }
+.home-look .eyebrow { margin-bottom: 8px; }
 .theme-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.theme-picker.is-compact { margin-top: 0; }
+.theme-picker.is-compact .theme-option { align-items: center; text-align: center; padding: 6px 6px 8px; }
+.theme-picker.is-compact .theme-swatch { height: 40px; }
+.theme-picker.is-compact .theme-option strong { font-size: 12px; }
 .theme-option {
   display: flex;
   flex-direction: column;
@@ -645,7 +668,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tab.is-active { color: var(--peach-ink); }
-:focus-visible { outline: 3px solid var(--peach-deep); outline-offset: 2px; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--peach-deep); outline-offset: 2px; }
 
 @media (orientation: landscape) and (max-height: 560px) {
   .screen { max-width: none; }

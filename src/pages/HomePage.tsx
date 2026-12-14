@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Shell } from '../components/Shell';
+import { ThemePicker } from '../components/ThemePicker';
 import { copy, streakLabel } from '../copy';
 import { dayPart, weekDays } from '../model/review';
 import { reminderIsDue } from '../model/progress';
@@ -29,6 +30,11 @@ export function HomePage() {
           <span>{copy.home.reminderBody}</span>
         </div>
       ) : null}
+
+      <section className="card home-look">
+        <p className="eyebrow">{copy.settings.theme}</p>
+        <ThemePicker compact />
+      </section>
 
       <section className="card hero-card">
         <p className="eyebrow">{copy.learn.kicker}</p>

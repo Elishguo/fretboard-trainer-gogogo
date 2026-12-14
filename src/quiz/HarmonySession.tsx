@@ -160,6 +160,10 @@ export function HarmonySession({
                     type="button"
                     className={cx('option', isAnswer && 'is-right', isPicked && 'is-wrong')}
                     disabled={picked !== null}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onPointerUp={(event) => {
+                      if (event.pointerType !== 'mouse') event.currentTarget.blur();
+                    }}
                     onClick={() => choose(option.id)}
                   >
                     {option.label}

@@ -101,7 +101,6 @@ export function SettingsPage() {
             accidental={settings.accidental}
             marks={[{ stringIndex: 0, fret: 1, role: 'ask' }, { stringIndex: 2, fret: 2, role: 'known' }, { stringIndex: 4, fret: 3, role: 'learning' }]}
             theme={settings.fretboardTheme}
-            showOpenNames
             gap={30}
           />
         </div>

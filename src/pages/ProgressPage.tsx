@@ -57,7 +57,6 @@ export function ProgressPage() {
           accidental={data.settings.accidental}
           theme={data.settings.fretboardTheme}
           marks={marks}
-          showOpenNames
           announceNotes
           onTap={setSelected}
         />

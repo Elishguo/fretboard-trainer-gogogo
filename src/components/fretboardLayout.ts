@@ -49,7 +49,7 @@ export function layoutFretboard(options: {
   enabledStrings: readonly number[];
   orientation: BoardOrientation;
   leftHanded: boolean;
-  /** Nut-side labels, one per string. Pass string numbers during quizzes so answers stay hidden. */
+  /** Nut-side labels, one per string. The board uses open-string letters (E A D G B E). */
   nutLabels: readonly string[];
   gap?: number;
 }): BoardGeometry {

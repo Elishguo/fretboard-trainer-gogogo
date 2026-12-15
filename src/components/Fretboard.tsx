@@ -31,7 +31,6 @@ export function Fretboard({
   orientation,
   marks,
   onTap,
-  showOpenNames,
   accidental,
   gap,
   announceNotes = false,
@@ -42,7 +41,6 @@ export function Fretboard({
   orientation: BoardOrientation;
   marks: readonly FretMark[];
   onTap?: (position: FretPosition) => void;
-  showOpenNames?: boolean;
   accidental: AccidentalStyle;
   gap?: number;
   announceNotes?: boolean;
@@ -54,9 +52,7 @@ export function Fretboard({
     .filter((mark) => mark.role === 'ask')
     .map((mark) => `${mark.stringIndex}:${mark.fret}`)
     .join(',');
-  const nutLabels = Array.from({ length: 6 }, (_, stringIndex) =>
-    showOpenNames ? spell(STANDARD_OPEN_PC[stringIndex] ?? 0, accidental) : String(6 - stringIndex),
-  );
+  const nutLabels = Array.from({ length: 6 }, (_, stringIndex) => spell(STANDARD_OPEN_PC[stringIndex] ?? 0, accidental));
   const spawnRipple = (x: number, y: number) => {
     const id = rippleSerial += 1;
     setRipples((current) => [...current, { id, x, y }]);

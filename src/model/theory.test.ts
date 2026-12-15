@@ -4,6 +4,7 @@ import {
   STANDARD_OPEN_MIDI,
   STANDARD_OPEN_PC,
   midiAt,
+  openStringLabels,
   pitchClassAt,
   positionsForPitchClass,
   positionsInScope,
@@ -77,6 +78,8 @@ describe('notes', () => {
 describe('fretboard', () => {
   it('uses standard tuning E A D G B E', () => {
     expect(STANDARD_OPEN_PC.map((pc) => spell(pc, 'sharp'))).toEqual(['E', 'A', 'D', 'G', 'B', 'E']);
+    expect(openStringLabels()).toEqual(['E', 'A', 'D', 'G', 'B', 'E']);
+    expect(openStringLabels('flat')).toEqual(['E', 'A', 'D', 'G', 'B', 'E']);
     expect(STANDARD_OPEN_MIDI).toEqual([40, 45, 50, 55, 59, 64]);
     for (let stringIndex = 0; stringIndex < 6; stringIndex += 1) {
       expect(pitchClassAt({ stringIndex, fret: 0 })).toBe(STANDARD_OPEN_PC[stringIndex]);

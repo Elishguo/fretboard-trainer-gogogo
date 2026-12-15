@@ -1,6 +1,6 @@
 import { copy, describeSpot } from '../copy';
-import { isNatural, mod12, type PitchClass } from './notes';
-import type { NoteFilter } from './types';
+import { isNatural, mod12, spell, type PitchClass } from './notes';
+import type { AccidentalStyle, NoteFilter } from './types';
 
 export interface FretPosition {
   /** 0 is the lowest, thickest string. In standard tuning that is low E. */
@@ -23,8 +23,13 @@ export const STANDARD_OPEN_PC = [4, 9, 2, 7, 11, 4] as const;
 /** Open-string MIDI numbers: E2 A2 D3 G3 B3 E4. */
 export const STANDARD_OPEN_MIDI = [40, 45, 50, 55, 59, 64] as const;
 
-/** Guitar string numbers, low E first: 6th … 1st. */
+/** Guitar string numbers, low E first: 6th … 1st. Used in spoken labels, not on the neck. */
 export const STRING_LABELS = copy.strings;
+
+/** Open-string note letters for the nut header, low E first: E A D G B E. */
+export function openStringLabels(style: AccidentalStyle = 'sharp'): string[] {
+  return STANDARD_OPEN_PC.map((pc) => spell(pc, style));
+}
 
 export const STRING_GAUGES = [3.4, 2.7, 2.15, 1.7, 1.3, 1.05] as const;
 

@@ -39,6 +39,8 @@ export default defineConfig({
           },
           workbox: {
             globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,mp3}'],
+            skipWaiting: true,
+            clientsClaim: true,
           },
         }),
     single ? inlineDiskIcons() : null,

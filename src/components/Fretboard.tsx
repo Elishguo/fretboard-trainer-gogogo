@@ -9,7 +9,7 @@ interface Ripple {
   y: number;
 }
 import { copy } from '../copy';
-import { STANDARD_OPEN_PC, STRING_LABELS, pitchClassAt, type BoardScope, type FretPosition } from '../model/fretboard';
+import { STRING_LABELS, openStringLabels, pitchClassAt, type BoardScope, type FretPosition } from '../model/fretboard';
 import { spell } from '../model/notes';
 import type { AccidentalStyle } from '../model/types';
 import { cx } from '../lib/cx';
@@ -52,7 +52,7 @@ export function Fretboard({
     .filter((mark) => mark.role === 'ask')
     .map((mark) => `${mark.stringIndex}:${mark.fret}`)
     .join(',');
-  const nutLabels = Array.from({ length: 6 }, (_, stringIndex) => spell(STANDARD_OPEN_PC[stringIndex] ?? 0, accidental));
+  const nutLabels = openStringLabels(accidental);
   const spawnRipple = (x: number, y: number) => {
     const id = rippleSerial += 1;
     setRipples((current) => [...current, { id, x, y }]);

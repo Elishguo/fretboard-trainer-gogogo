@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { embeddedUri, sampleUrl } from '../audio/samples';
+import { useEffect, useRef, useState } from 'react';
 import { playMidi } from '../audio/synth';
 import { midiAt, openStringLabels, type FretPosition } from '../model/fretboard';
 import type { FretboardTheme } from '../model/fretboardTheme';
@@ -172,6 +173,8 @@ export function GuideNeck({
   );
 }
 
+let activeString: HTMLAudioElement | null = null;
+
 export function NoteChip({
   title,
   detail,
@@ -181,8 +184,36 @@ export function NoteChip({
   detail: string;
   midi: number;
 }) {
+  const player = useRef<HTMLAudioElement | null>(null);
+  useEffect(() => {
+    const audio = new Audio();
+    audio.preload = 'auto';
+    let disposed = false;
+    void embeddedUri(midi).catch(() => null).then(uri => {
+      if (disposed) return;
+      audio.src = uri ?? sampleUrl(midi);
+      player.current = audio;
+    });
+    return () => {
+      disposed = true;
+      player.current = null;
+      if (activeString === audio) activeString = null;
+      audio.pause();
+    };
+  }, [midi]);
+
+  const play = () => {
+    const audio = player.current;
+    activeString?.pause();
+    activeString = audio;
+    if (!audio) return playMidi(midi);
+    audio.currentTime = 0;
+    void audio.play().catch(error => {
+      if (activeString === audio && error.name !== 'AbortError') playMidi(midi);
+    });
+  };
   return (
-    <button type="button" className="note-chip" onClick={() => playMidi(midi)} onMouseDown={(event) => event.preventDefault()}>
+    <button type="button" className="note-chip" onClick={play}>
       <strong>{title}</strong>
       <span>{detail}</span>
     </button>

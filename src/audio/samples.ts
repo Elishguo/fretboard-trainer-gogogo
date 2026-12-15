@@ -104,7 +104,7 @@ async function fetchAndDecode(ctx: AudioContext, fileMidi: number): Promise<Audi
   }
 }
 
-function embeddedUri(fileMidi: number): Promise<string | null> {
+export function embeddedUri(fileMidi: number): Promise<string | null> {
   if (import.meta.env.VITE_EMBED_SAMPLES !== '1') return Promise.resolve(null);
   embeddedPromise ??= import('virtual:guitar-samples').then((mod) => mod.samples);
   return embeddedPromise.then((samples) => samples[String(fileMidi)] ?? null);

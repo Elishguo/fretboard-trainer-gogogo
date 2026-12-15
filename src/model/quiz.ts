@@ -29,6 +29,7 @@ import type { AppData } from './progress';
 import type { AccidentalStyle, SkillId } from './types';
 
 export interface NoteQuestion {
+  repeatDemo?: boolean;
   mode: 'name' | 'find' | 'every';
   pitchClass: PitchClass;
   /** Set for name-the-note. */
@@ -195,6 +196,7 @@ export function notePrompt(
   const name = spell(question.pitchClass, style);
   if (question.mode === 'name') return { title: copy.quiz.nameTitle, hint: copy.quiz.nameHint };
   if (question.mode === 'find') return { title: copy.quiz.findTitle(name), hint: copy.quiz.findHint };
+  if (question.repeatDemo) return { title: copy.learn.tryTitle(name), hint: copy.learn.tryHint };
   return {
     title: copy.quiz.everyTitle(name),
     hint: copy.quiz.everyHint(foundCount, question.targets.length),

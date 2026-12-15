@@ -106,3 +106,16 @@ export function positionsForPitchClass(pitchClass: PitchClass, scope: BoardScope
 export function describePosition(position: FretPosition, noteName: string): string {
   return describeSpot(STRING_LABELS[position.stringIndex] ?? '', position.fret, noteName);
 }
+
+/** Keep the demo note near the center without extending the practice range. */
+export function demoScope(scope: BoardScope, fret: number): BoardScope {
+  const minFret = Math.max(scope.minFret, Math.min(fret - 2, scope.maxFret - 4));
+  return { ...scope, minFret, maxFret: Math.min(minFret + 4, scope.maxFret) };
+}
+
+// Prefer the familiar open-position C on the A string, then nearby notes.
+export function learnTarget(pc: PitchClass, scope: BoardScope): FretPosition[] {
+  return positionsForPitchClass(pc, scope)
+    .sort((a, b) => Math.abs(a.fret - 3) - Math.abs(b.fret - 3))
+    .slice(0, 1);
+}

@@ -8,7 +8,7 @@ import { QuizHeader } from '../components/QuizHeader';
 import { Shell } from '../components/Shell';
 import { copy } from '../copy';
 import { useOrientation } from '../hooks/useOrientation';
-import { describePosition, midiAt, positionsForPitchClass, samePosition, type FretPosition } from '../model/fretboard';
+import { demoScope, learnTarget, describePosition, midiAt, positionsForPitchClass, samePosition, type FretPosition } from '../model/fretboard';
 import {
   buildShuffleQuestions,
   completeLetter,
@@ -25,7 +25,7 @@ import type { PositionReview } from '../model/progress';
 import { scopeForLesson } from '../model/catalog';
 import { useApp } from '../state/AppState';
 
-const DEMO_STEP_MS = 900;
+const DEMO_STEP_MS = 2500;
 const CELEBRATE_MS = 1100;
 
 function openLearn(beginner: BeginnerProgress, scope: ReturnType<typeof scopeForLesson>): Phase {
@@ -47,12 +47,12 @@ function openLearn(beginner: BeginnerProgress, scope: ReturnType<typeof scopeFor
       total: 0,
     };
   }
-  return { kind: 'demo', pc, index: 0, run: 0 };
+  return { kind: 'demo', pc, run: 0 };
 }
 
 type Phase =
   | { kind: 'empty' }
-  | { kind: 'demo'; pc: number; index: number; run: number }
+  | { kind: 'demo'; pc: number; run: number }
   | { kind: 'try'; pc: number; found: FretPosition[]; wrong: FretPosition | null; feedback: RoundFeedback | null }
   | { kind: 'offer' }
   | { kind: 'shuffle'; questions: NoteQuestion[]; index: number; feedback: RoundFeedback | null; correct: number; total: number }
@@ -76,17 +76,14 @@ export function LearnSession() {
 
   useEffect(() => {
     if (phase.kind !== 'demo') return;
-    const spots = positionsForPitchClass(phase.pc, scope);
+    const spots = learnTarget(phase.pc, scope);
     preloadMidis(spots.map((spot) => midiAt(spot)));
-    const spot = spots[phase.index];
+    const spot = spots[0];
     if (data.settings.sound && spot) playMidi(midiAt(spot));
     const timer = window.setTimeout(() => {
       setPhase((current) => {
-        if (current.kind !== 'demo' || current.pc !== phase.pc || current.index !== phase.index || current.run !== phase.run) return current;
-        if (current.index + 1 >= spots.length) {
-          return { kind: 'try', pc: current.pc, found: [], wrong: null, feedback: null };
-        }
-        return { ...current, index: current.index + 1 };
+        if (current.kind !== 'demo' || current.pc !== phase.pc || current.run !== phase.run) return current;
+        return { kind: 'try', pc: current.pc, found: [], wrong: null, feedback: null };
       });
     }, DEMO_STEP_MS);
     return () => window.clearTimeout(timer);
@@ -109,9 +106,9 @@ export function LearnSession() {
   const close = () => navigate('/skills/notes');
 
   const beginLetter = (pc: number) => {
-    const spots = positionsForPitchClass(pc, scope);
+    const spots = learnTarget(pc, scope);
     preloadMidis(spots.map((spot) => midiAt(spot)));
-    setPhase({ kind: 'demo', pc, index: 0, run: Date.now() });
+    setPhase({ kind: 'demo', pc, run: Date.now() });
   };
 
   const startShuffle = () => {
@@ -148,13 +145,12 @@ export function LearnSession() {
       {phase.kind === 'demo' ? (
         <DemoStep
           pc={phase.pc}
-          index={phase.index}
           scope={scope}
           settings={data.settings}
           orientation={orientation}
           accidentals={data.beginner.accidentals}
           onAccidentals={(on) => saveBeginner(setAccidentals(data.beginner, on))}
-          onReplay={() => setPhase({ kind: 'demo', pc: phase.pc, index: 0, run: phase.run + 1 })}
+          onReplay={() => setPhase({ kind: 'demo', pc: phase.pc, run: phase.run + 1 })}
           onSkip={() => setPhase({ kind: 'try', pc: phase.pc, found: [], wrong: null, feedback: null })}
         />
       ) : null}
@@ -168,7 +164,7 @@ export function LearnSession() {
           settings={data.settings}
           onTap={(position) => {
             if (phase.feedback) return;
-            const spots = positionsForPitchClass(phase.pc, scope);
+            const spots = learnTarget(phase.pc, scope);
             if (phase.found.some((spot) => samePosition(spot, position))) return;
             const hit = gradeFretTap({ mode: 'every', pitchClass: phase.pc, targets: spots, scope }, position);
             if (data.settings.sound) playMidi(midiAt(position));
@@ -191,7 +187,7 @@ export function LearnSession() {
             setPhase({ ...phase, found, wrong: null });
           }}
           onCheck={() => {
-            const spots = positionsForPitchClass(phase.pc, scope);
+            const spots = learnTarget(phase.pc, scope);
             const missed = missedSpots(spots, phase.found);
             if (missed.length === 0) {
               finishLetter(phase.pc, spots);
@@ -284,7 +280,6 @@ export function LearnSession() {
 
 function DemoStep({
   pc,
-  index,
   scope,
   settings,
   orientation,
@@ -294,7 +289,6 @@ function DemoStep({
   onSkip,
 }: {
   pc: number;
-  index: number;
   scope: ReturnType<typeof scopeForLesson>;
   settings: ReturnType<typeof useApp>['data']['settings'];
   orientation: ReturnType<typeof useOrientation>;
@@ -303,18 +297,16 @@ function DemoStep({
   onReplay: () => void;
   onSkip: () => void;
 }) {
-  const spots = positionsForPitchClass(pc, scope);
+  const spots = learnTarget(pc, scope);
   const name = spell(pc, settings.accidental);
-  const current = spots[index];
-  useEffect(() => {
-    document.querySelector('.quiz-screen [data-role="ask"]')?.scrollIntoView({ block: 'center', inline: 'nearest' });
-  }, [pc, index]);
+  const current = spots[0];
+  const visibleScope = current ? demoScope(scope, current.fret) : scope;
   const marks: FretMark[] = current ? [{ ...current, role: 'ask', label: name }] : [];
   return (
     <>
-      <div className="fret-scroll" data-theme={settings.fretboardTheme}>
+      <div className="fret-scroll learn-demo" data-theme={settings.fretboardTheme}>
         <Fretboard
-          scope={scope}
+          scope={visibleScope}
           leftHanded={settings.leftHanded}
           orientation={orientation}
           accidental={settings.accidental}
@@ -334,8 +326,6 @@ function DemoStep({
           <h2>{copy.learn.demoTitle(name)}</h2>
           <p>
             {current ? describePosition(current, name) : ''}
-            {' · '}
-            {copy.learn.demoCount(index + 1, spots.length)}
           </p>
         </div>
         <button type="button" className="btn btn-secondary" onClick={onReplay}>
@@ -370,8 +360,8 @@ function TryStep({
   onCheck: () => void;
   onRetry: () => void;
 }) {
-  const spots = positionsForPitchClass(pc, scope);
-  const question: NoteQuestion = { mode: 'every', pitchClass: pc, targets: spots, scope };
+  const spots = learnTarget(pc, scope);
+  const question: NoteQuestion = { mode: 'every', pitchClass: pc, repeatDemo: true, targets: spots, scope: spots.length ? demoScope(scope, spots[0].fret) : scope };
   return (
     <NoteRound
       question={question}

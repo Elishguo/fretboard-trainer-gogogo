@@ -19,13 +19,19 @@ export function HomePage() {
       <header className="top">
         <div>
           <div className="brand-lockup">
-            <img className="brand-mark" src={`${import.meta.env.BASE_URL}logo.svg`} alt="" />
+            <img className="brand-mark" src={__BRAND_LOGO__} alt="" />
             <p className="eyebrow">{copy.home.brand}</p>
           </div>
           <h1 className="home-hello">{dayPart(now)}</h1>
         </div>
         <div className="streak-pill">{streakLabel(data.streak.current)}</div>
       </header>
+
+      <Link className="card basics-entry" to="/basics">
+        <p className="eyebrow">{copy.basics.kicker}</p>
+        <h2>{copy.basics.homeTitle}</h2>
+        <span>{copy.basics.homeBlurb}</span>
+      </Link>
 
       {remind && data.settings.reminderTime ? (
         <div className="banner is-warn">
@@ -47,12 +53,6 @@ export function HomePage() {
           {copy.learn.start}
         </Link>
       </section>
-
-      <Link className="card basics-entry" to="/basics">
-        <p className="eyebrow">{copy.basics.kicker}</p>
-        <strong>{copy.basics.homeTitle}</strong>
-        <span>{copy.basics.homeBlurb}</span>
-      </Link>
 
       {!data.placement ? (
         <section className="card hero-card">

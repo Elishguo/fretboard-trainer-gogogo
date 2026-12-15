@@ -12,6 +12,9 @@ const base = single ? './' : (process.env.VITE_BASE ?? '/');
 
 export default defineConfig({
   base,
+  define: {
+    __BRAND_LOGO__: JSON.stringify('data:image/svg+xml;base64,' + readFileSync(resolve('public/logo.svg')).toString('base64')),
+  },
   plugins: [
     react(),
     single

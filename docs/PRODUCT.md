@@ -81,7 +81,7 @@ English, short: a local-only fretboard trainer. Five skills, four note drills, a
 - 右手竖屏：琴枕在上，品位向下，低音 E 在左。
 - 矮窗口的横屏：琴枕在左，品位向右，低音 E 在上。
 - 左手是上面的镜像。文字不倒转。
-- 练习时琴枕旁标 6 到 1，避免把空弦答案印在图上。进度页可以标音名。
+- 琴枕旁标空弦音名 E A D G B E（低音 E 在右手竖屏的左边）。品位数字仍在另一侧。进度页可以在品位上标音名。
 - 三种指板外观（Dark wood / Light wood / Minimal）在今日页和设置里切换，存在 `settings.fretboardTheme`。点格子不会留下浏览器的蓝色焦点框；键盘焦点是一圈桃色细线。
 
 品点：3、5、7、9、15 单点，12 品双点。

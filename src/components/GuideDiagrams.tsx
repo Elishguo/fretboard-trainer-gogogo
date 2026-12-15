@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { playMidi } from '../audio/synth';
-import { midiAt, type FretPosition } from '../model/fretboard';
+import { STANDARD_OPEN_PC, midiAt, type FretPosition } from '../model/fretboard';
+import { spell } from '../model/notes';
 import type { FretboardTheme } from '../model/fretboardTheme';
 import type { OctaveMark } from '../model/basics';
 
@@ -132,7 +133,7 @@ export function GuideNeck({
         const y = landscape ? at.y : 9;
         return (
           <text key={`name-${stringIndex}`} x={x} y={y} textAnchor="middle" dominantBaseline={landscape ? 'central' : 'auto'} className="guide-string-no">
-            {6 - stringIndex}
+            {spell(STANDARD_OPEN_PC[stringIndex] ?? 0, 'sharp')}
           </text>
         );
       })}

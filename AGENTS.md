@@ -53,7 +53,7 @@ Right-handed:
 
 Left-handed is a mirror of that: low E moves to the right in portrait, and the nut moves to the right in landscape. Do not flip with CSS `scaleX`; text must stay upright. `src/components/fretboardLayout.test.ts` locks this.
 
-During a quiz, nut labels are string numbers `6…1` so the open-string answer is not printed on the board. Progress and the settings preview may show letter names.
+Nut labels are the open-string letters `E A D G B E` on every fretboard, including quizzes. Fret numbers stay numeric. Basics copy can still explain string numbers 1–6.
 
 ## Progress and storage
 

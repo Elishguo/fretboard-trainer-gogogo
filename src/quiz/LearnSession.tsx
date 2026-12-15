@@ -309,8 +309,7 @@ function DemoStep({
   useEffect(() => {
     document.querySelector('.quiz-screen [data-role="ask"]')?.scrollIntoView({ block: 'center', inline: 'nearest' });
   }, [pc, index]);
-  const marks: FretMark[] = spots.slice(0, index).map((position) => ({ ...position, role: 'found' as const, label: name }));
-  if (current) marks.push({ ...current, role: 'ask', label: name });
+  const marks: FretMark[] = current ? [{ ...current, role: 'ask', label: name }] : [];
   return (
     <>
       <div className="fret-scroll" data-theme={settings.fretboardTheme}>
